@@ -17,6 +17,8 @@ dossier temporaire par l'importeur de Krita.
 ## Checklist manuelle avant une version
 
 ### Installation
+- [ ] *Outils > Scripts > Importer un module externe Python à partir d'Internet...* avec l'adresse du dépôt (une fois la
+      branche `master` en ligne), puis redémarrage : le plugin est actif.
 - [ ] *Outils > Scripts > Importer un module externe Python à partir du fichier...* avec le zip, puis redémarrage : les trois
       entrées sont dans *Outils > Scripts* et les deux raccourcis marchent.
 - [ ] Importer de nouveau par-dessus, juste après un redémarrage : tout marche encore.
@@ -25,8 +27,10 @@ dossier temporaire par l'importeur de Krita.
 - [ ] `Uninstall.bat` : les entrées disparaissent et les autres plugins restent actifs.
 
 ### Dans Krita
-- [ ] Panneau *Object Select* : trois boutons avec icône, qui marchent ; infobulle avec le raccourci ; icônes lisibles en thème
-      clair et sombre.
+- [ ] Panneau *Object Select* : les deux boutons marchent avec les deux méthodes ; infobulle avec le raccourci (IA seulement) ;
+      couleurs et icônes lisibles en thème clair et sombre, y compris en changeant de thème sans redémarrer.
+- [ ] Sans sélection, un bouton du panneau écrit l'erreur en bas du panneau ; un raccourci ouvre une fenêtre. La méthode
+      choisie est gardée après un redémarrage.
 - [ ] Ctrl+Maj+M sur un calque, sur un groupe, puis avec un masque actif : le masque arrive au bon endroit, et la sélection
       disparaît. Annuler enlève le masque.
 - [ ] Liste des calques : avec un line art au-dessus, « Calque actif et dessous » l'ignore ; « Calque actif » trouve un objet

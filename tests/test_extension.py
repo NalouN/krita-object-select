@@ -102,6 +102,21 @@ class ExtensionTest(unittest.TestCase):
         doc.waitForDone()
         self.assertEqual(len(layer.childNodes()), 2)
 
+    def test_mask_by_colour(self):
+        doc, _ = self.document()
+        layer = doc.nodeByName("paint")
+        self.select(doc, 160, 80, 280, 280)
+        self.assertIsNone(self.refine(doc, self.plugin._select_grabcut, layer))
+        doc.waitForDone()
+        image = doc.projection(0, 0, W, H)
+        self.assertEqual((image.pixelColor(300, 220).alpha(), image.pixelColor(170, 90).alpha()), (255, 0))
+
+    def test_run_uses_the_method(self):
+        with mock.patch.object(self.plugin, "_refine", lambda method, to_mask: (method, to_mask)):
+            for item in extension.ACTIONS:
+                self.assertEqual(self.plugin.run(item.method, item.to_mask),
+                                 (getattr(self.plugin, "_select_" + item.method), item.to_mask))
+
     def test_mask_without_a_layer(self):
         doc, _ = self.document()
         self.select(doc, 160, 80, 280, 280)
@@ -195,7 +210,7 @@ class ExtensionTest(unittest.TestCase):
     def test_failure_keeps_the_selection(self):
         doc, _ = self.document()
         self.select(doc, 0, 0, W, H)  # no background left for GrabCut
-        self.assertIn("GrabCut needs", self.refine(doc, self.plugin._select_grabcut))
+        self.assertIn("needs some background", self.refine(doc, self.plugin._select_grabcut))
         self.assertTrue(self.selected(doc).all())
 
     def test_missing_model(self):

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Easier to install: paste the address of the project in Krita, with nothing to download first.
+- Simpler *Object Select* panel: one main button, a button for the mask, and a choice between AI and colours.
+- The panel can also create a mask by colour.
+- The panel shows what happened, or what to do, in the panel itself instead of a separate window.
+
 ## 1.1.0
 
 - New action: *Object Select: Add Mask (AI)* masks the current layer in one step.

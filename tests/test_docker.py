@@ -9,42 +9,79 @@ from xml.etree import ElementTree
 from krita import Krita
 from object_select import docker, extension
 from PyQt5.QtCore import QCoreApplication, QEvent, QPoint
-from PyQt5.QtGui import QHelpEvent, QKeySequence
-from PyQt5.QtWidgets import QAction
+from PyQt5.QtGui import QColor, QHelpEvent, QKeySequence, QPalette
+from PyQt5.QtWidgets import QAction, QApplication
 
 
 class DockerTest(unittest.TestCase):
-    def test_buttons(self):
-        actions = {item.name: QAction() for item in extension.ACTIONS}
-        actions["object_select_ai"].setShortcut(QKeySequence("Ctrl+Shift+O"))
-        clicked, saved = [], []
-        for name, action in actions.items():
-            action.triggered.connect(lambda _checked=False, name=name: clicked.append(name))
-        krita = types.SimpleNamespace(
-            instance=lambda: types.SimpleNamespace(
-                action=actions.get, icon=Krita.instance().icon, writeSetting=lambda *args: saved.append(args)))
-        with mock.patch.object(docker, "Krita", krita):
-            panel = docker.ObjectSelectDocker()
-            buttons = panel.findChildren(docker.ActionButton)
-            for button in buttons:
-                button.click()
-            self.assertEqual(clicked, [item.name for item in extension.ACTIONS])
-            buttons[0].event(QHelpEvent(QEvent.ToolTip, QPoint(), QPoint()))
-            self.assertIn("Fit the selection to the object. (", buttons[0].toolTip())
-            choice = panel.findChild(docker.LayersChoice)
-            self.assertEqual([choice.itemData(i) for i in range(choice.count())], ["all", "current", "below"])
-            choice.setCurrentIndex(2)
-            choice.activated.emit(2)
-            self.assertEqual(saved, [("object_select", "layers", "below")])
-            if os.environ.get("OBJECT_SELECT_PANEL_IMAGE"):
-                panel.resize(260, 90)
-                panel.grab().save(os.environ["OBJECT_SELECT_PANEL_IMAGE"])
+    def panel(self, run=lambda method, to_mask: None, actions=None, saved=None):
+        """The panel, with settings kept in ``saved`` instead of the user's."""
+        saved = {} if saved is None else saved
+        app = types.SimpleNamespace(
+            action=(actions or {}).get, icon=Krita.instance().icon,
+            readSetting=lambda group, name, default: saved.get((group, name), default),
+            writeSetting=lambda group, name, value: saved.update({(group, name): value}))
+        krita = types.SimpleNamespace(instance=lambda: app)
+        for module in (docker, extension):
+            patch = mock.patch.object(module, "Krita", krita)
+            patch.start()
+            self.addCleanup(patch.stop)
+        return docker.ObjectSelectDocker(run)
 
-    def test_button_before_the_actions_exist(self):
-        krita = types.SimpleNamespace(
-            instance=lambda: types.SimpleNamespace(action=lambda name: None, icon=Krita.instance().icon))
-        with mock.patch.object(docker, "Krita", krita):
-            docker.ActionButton(extension.ACTIONS[0]).click()
+    def test_buttons_and_method(self):
+        runs, saved = [], {}
+        panel = self.panel(lambda *args: runs.append(args), saved=saved)
+        panel.select_button.click()
+        panel.mask_button.click()
+        panel.method.buttons["grabcut"].click()
+        panel.select_button.click()
+        panel.mask_button.click()
+        self.assertEqual(runs, [("ai", False), ("ai", True), ("grabcut", False), ("grabcut", True)])
+        self.assertEqual(saved, {("object_select", "method"): "grabcut"})
+        self.assertEqual(self.panel(saved=saved).method.value(), "grabcut")
+
+    def test_status(self):
+        messages = ["No object found.", None]
+        panel = self.panel(lambda method, to_mask: messages.pop(0))
+        hint = panel.status.text()
+        panel.select_button.click()
+        self.assertEqual(panel.status.text(), "No object found.")
+        panel.select_button.click()
+        self.assertIn("Done.", panel.status.text())
+        panel.canvasChanged(None)
+        self.assertEqual(panel.status.text(), hint)
+
+    def test_layers(self):
+        saved = {}
+        choice = self.panel(saved=saved).layers
+        self.assertEqual([choice.itemData(i) for i in range(choice.count())], ["all", "current", "below"])
+        choice.setCurrentIndex(2)
+        choice.activated.emit(2)
+        self.assertEqual(saved, {("object_select", "layers"): "below"})
+
+    def test_tooltips(self):
+        def tooltip(button):
+            QCoreApplication.sendEvent(button, QHelpEvent(QEvent.ToolTip, QPoint(), QPoint()))
+            return button.toolTip()
+
+        action = QAction()
+        action.setShortcut(QKeySequence("Ctrl+Shift+O"))
+        panel = self.panel(actions={"object_select_ai": action})
+        self.assertIn("Fit the selection to the object. (", tooltip(panel.select_button))
+        self.assertTrue(tooltip(panel.mask_button).endswith("selection."))  # Krita has no such action yet
+        panel.method.buttons["grabcut"].click()  # the shortcut always uses the AI
+        self.assertEqual(tooltip(panel.select_button), "Fit the selection to the object.")
+
+    def test_main_button_follows_the_theme(self):
+        panel = self.panel()
+        before = QApplication.palette()
+        self.addCleanup(QApplication.setPalette, before)
+        for color in ("#aa3300", "#0033aa"):
+            palette = QPalette(before)
+            palette.setColor(QPalette.Highlight, QColor(color))
+            QApplication.setPalette(palette)
+            panel.select_button.resize(200, 40)
+            self.assertEqual(panel.select_button.grab().toImage().pixelColor(5, 20).name(), color)
 
     def test_icons_exist(self):
         # Krita only loads its icons with its window: check that its own menus use the same names.

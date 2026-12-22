@@ -18,28 +18,37 @@ MARGIN = 0.15  # background kept around the selection, relative to its largest s
 MIN_SIZE = 4   # smallest usable selection, in pixels
 
 
+# The two ways to find the object. Each one has its ``_select_...`` method below.
+AI, COLOURS = "ai", "grabcut"
+
 # Keep the names: keyboard shortcuts and toolbars depend on them. ``icon`` is one of Krita's icons.
 # Default shortcuts are in object_select.action, with the same icons.
 Action = namedtuple("Action", "name method to_mask icon menu label tooltip")
 ACTIONS = (
-    Action("object_select_ai", "_select_ai", False, "import-as-selectionMask",
+    Action("object_select_ai", AI, False, "import-as-selectionMask",
            tr("Object Select (AI)"), tr("Selection"), tr("Fit the selection to the object.")),
-    Action("object_select_mask", "_select_ai", True, "transparencyMask",
+    Action("object_select_mask", AI, True, "transparencyMask",
            tr("Object Select: Add Mask (AI)"), tr("Mask"),
            tr("Mask the current layer with the object inside the selection.")),
-    Action("object_select_grabcut", "_select_grabcut", False, "tool_similar_selection",
+    Action("object_select_grabcut", COLOURS, False, "tool_similar_selection",
            tr("Object Select (GrabCut)"), tr("GrabCut"), tr("Fit the selection to the object, by colour.")),
 )
 
 
-# Which layers the plugin looks at. The choice is made in the panel and kept in Krita's settings.
+# Choices made in the panel and kept in Krita's settings: the layers the plugin looks at (also used by the shortcuts),
+# and the method of the panel's buttons.
 ALL_LAYERS, CURRENT_LAYER, CURRENT_AND_BELOW = "all", "current", "below"
-SETTINGS = ("object_select", "layers")
+LAYERS_SETTING = ("object_select", "layers")
+METHOD_SETTING = ("object_select", "method")
 
 
 def layers_setting():
-    value = Krita.instance().readSetting(*SETTINGS, ALL_LAYERS)
+    value = Krita.instance().readSetting(*LAYERS_SETTING, ALL_LAYERS)
     return value if value in (CURRENT_LAYER, CURRENT_AND_BELOW) else ALL_LAYERS
+
+
+def method_setting():
+    return COLOURS if Krita.instance().readSetting(*METHOD_SETTING, AI) == COLOURS else AI
 
 
 class UserError(Exception):
@@ -60,18 +69,21 @@ class ObjectSelectExtension(Extension):
             action = window.createAction(item.name, item.menu, "tools/scripts")
             action.setIconText(item.label)
             action.setToolTip(item.tooltip)
-            method = getattr(self, item.method)
             action.triggered.connect(
-                lambda _checked=False, method=method, to_mask=item.to_mask: self._run(method, to_mask))
+                lambda _checked=False, item=item: self._run_from_menu(item.method, item.to_mask))
 
-    def _run(self, method, to_mask):
-        QApplication.setOverrideCursor(Qt.WaitCursor)
-        try:
-            message = self._refine(method, to_mask)
-        finally:
-            QApplication.restoreOverrideCursor()
+    def _run_from_menu(self, method, to_mask):
+        message = self.run(method, to_mask)
         if message:
             QMessageBox.information(None, "Object Select", message)
+
+    def run(self, method, to_mask):
+        """Runs AI or COLOURS on the current document. Returns the message to show if it could not."""
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            return self._refine(getattr(self, "_select_" + method), to_mask)
+        finally:
+            QApplication.restoreOverrideCursor()
 
     def _refine(self, method, to_mask=False):
         """Replaces the selection, or turns it into a mask. Returns the message to show if it could not."""
@@ -85,8 +97,8 @@ class ObjectSelectExtension(Extension):
             except segmentation.ObjectNotFound:
                 raise UserError(tr("No object found. Try a selection that fits the object more closely."))
             except segmentation.NoBackground:
-                raise UserError(tr("GrabCut needs some background around the object. "
-                                   "Draw a smaller selection, or use the AI version."))
+                raise UserError(tr("The colour method (GrabCut) needs some background around the object. "
+                                   "Draw a smaller selection, or use the AI."))
             selection = Selection()
             selection.setPixelData(QByteArray(mask.tobytes()), *area)
             if to_mask:

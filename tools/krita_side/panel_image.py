@@ -15,6 +15,7 @@ WIDTH, MARGIN, TITLE_HEIGHT = 300, 24, 28
 def dark_palette():
     palette = QPalette()
     for roles, color in (((QPalette.Window, QPalette.Button), "#363636"), ((QPalette.Base,), "#383838"),
+                         ((QPalette.Highlight,), "#3f6f9f"), ((QPalette.HighlightedText,), "#ffffff"),
                          ((QPalette.WindowText, QPalette.ButtonText, QPalette.Text), "#d6d6d6")):
         for role in roles:
             palette.setColor(role, QColor(color))
@@ -32,14 +33,14 @@ def draw(options):
     QApplication.setPalette(dark_palette())
     QApplication.setFont(QFont("Segoe UI", 9))
 
-    dock = docker.ObjectSelectDocker()
-    if any(button.icon().pixmap(22).isNull() for button in dock.findChildren(docker.ActionButton)):
+    dock = docker.ObjectSelectDocker(run=None)
+    if any(button.icon().pixmap(18).isNull() for button in (dock.select_button, dock.mask_button)):
         raise ValueError("Krita's icons were not found")
     panel = dock.widget()
     panel.setParent(None)
     panel.setAttribute(Qt.WA_DontShowOnScreen, True)
     panel.show()
-    height = panel.sizeHint().height() + 6
+    height = panel.heightForWidth(WIDTH)
     panel.resize(WIDTH, height)
 
     size = QSize(WIDTH + 2 * MARGIN, TITLE_HEIGHT + height + 2 * MARGIN)

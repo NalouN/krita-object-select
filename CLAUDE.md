@@ -7,7 +7,8 @@ pages de présentation, à garder synchronisées et lisibles par un artiste qui 
 ## Structure
 - `krita_plugin/object_select/extension.py` : côté Krita (PyQt5, `krita`) : actions du menu, lecture de l'image et de la
   sélection, écriture du résultat, messages à l'utilisateur (`UserError`).
-- `krita_plugin/object_select/docker.py` : panneau avec un bouton par action (`ACTIONS` dans `extension.py`).
+- `krita_plugin/object_select/docker.py` : panneau (sélection, masque, choix de la méthode et des calques, ligne de message). Appelle
+  `ObjectSelectExtension.run` ; les raccourcis passent par `ACTIONS` et utilisent toujours l'IA, sauf l'action GrabCut.
 - `krita_plugin/object_select/segmentation.py` : les deux méthodes (numpy, OpenCV, ONNX Runtime). N'importe ni Qt ni `krita`.
 - `krita_plugin/object_select/texts.py` : traductions françaises (module pur).
 - `krita_plugin/object_select.action` : raccourcis par défaut (Ctrl+Maj+O et Ctrl+Maj+M, libres dans Krita 5.3).
@@ -35,7 +36,10 @@ sélection ; GrabCut utilise sa forme exacte et ne sélectionne rien en dehors.
   changement du panneau.
 - `python tools/doctor.py [--logs 30]` : Krita, plugin installé, dépendances, activation, log.
 - `python tools/make_release.py <version>` : zip dans `dist/`. Ensuite, `run_tests.py --zip dist/krita-object-select.zip`
-  l'importe avec l'importeur de Krita et teste cette copie.
+  l'importe avec l'importeur de Krita et teste cette copie. `--zip https://...` la fait télécharger par Krita.
+- `python tools/make_install_branch.py` : met le zip dans la branche locale `master` (un seul commit, remplacé à chaque fois).
+  Elle sert à l'import depuis Internet : sous Windows, Krita refuse les liens de release (type autre que `application/zip`) et,
+  pour une adresse GitHub, télécharge la branche `master`. Le code reste dans `main`.
 - `tools/krita_side/krita_entry.py` est la partie exécutée dans Krita par `run_in_krita` (`tools/_common.py`).
 
 ## Agents
@@ -53,7 +57,10 @@ sélection ; GrabCut utilise sa forme exacte et ne sélectionne rien en dehors.
 - Nouvelle dépendance ou nouvelle version : `vendor.json` et THIRD_PARTY.md, puis `setup_dev.py` et `run_tests.py`.
 - Tout changement visible par l'utilisateur ajoute une ligne à CHANGELOG.md (section « Unreleased »).
 - Release : renommer « Unreleased » en numéro de version dans CHANGELOG.md, `run_tests.py`, checklist de docs/TESTING.md,
-  `make_release.py <version>`, `run_tests.py --zip`, puis `gh release create v<version> dist/krita-object-select.zip`. Garder ce nom de zip : les
-  README pointent vers `releases/latest/download/krita-object-select.zip`.
+  `make_release.py <version>`, `run_tests.py --zip dist/krita-object-select.zip`, `make_install_branch.py`. Ensuite, dans cet
+  ordre : `git push --force origin master`, `run_tests.py --zip https://github.com/NalouN/krita-object-select` (l'import
+  depuis Internet), push de `main` (les README demandent la branche en ligne), puis
+  `gh release create v<version> dist/krita-object-select.zip --target main`. Garder ce nom de zip : les README pointent vers
+  `releases/latest/download/krita-object-select.zip`.
 - Ne rien publier (git push, release) sans le feu vert explicite de l'utilisateur.
 - Ne pas lancer `Install.bat` ni fermer Krita sans demander : l'utilisateur travaille dedans.

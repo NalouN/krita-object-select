@@ -14,11 +14,14 @@ If you can, include:
 You need Krita 5.3 and any Python 3.8 or later.
 
 ```powershell
-git clone https://github.com/NalouN/krita-object-select
+git clone --single-branch https://github.com/NalouN/krita-object-select
 cd krita-object-select
 python tools/setup_dev.py
 python tools/run_tests.py
 ```
+
+The code is in the branch `main`. The branch `master` only holds the built plugin (about 90 MB), because that is where Krita
+looks when it imports a plugin from a GitHub address. `--single-branch` leaves it out.
 
 To use your working copy in Krita, close it and run `.\Install.bat`: in a git clone, it links the plugin folder instead of
 copying it. Restart Krita after each change.
@@ -33,6 +36,7 @@ python tools/doctor.py                    # Krita, installed plugin, dependencie
 python tools/render_panel.py              # redraws the panel image of the READMEs
 python tools/make_release.py 1.1.0        # zip in dist/
 python tools/run_tests.py --zip dist/krita-object-select.zip   # same tests on the zip
+python tools/make_install_branch.py       # puts the zip in the local branch master
 ```
 
 If Krita is not in its usual folder, set `KRITA_DIR` to the folder that contains `krita.exe`.

@@ -71,9 +71,13 @@ def draw_panel(options):
 
 def import_release(options):
     """Installs a release zip into a temporary folder with Krita's importer, and returns the plugins folder."""
+    from plugin_importer.plugin_downloader import download_plugin
     from plugin_importer.plugin_importer import PluginImporter
 
-    imported = PluginImporter(options["zip"], options["folder"], lambda plugin: True).import_all()
+    path = options["zip"]
+    if path.startswith("https://"):  # like "Import Python Plugin from Web"
+        path = download_plugin(url=path, dest_dir=options["folder"])
+    imported = PluginImporter(path, options["folder"], lambda plugin: True).import_all()
     if [plugin["name"] for plugin in imported] != ["object_select"]:
         raise ValueError("Krita imported {}".format(imported))
     if not os.path.isfile(os.path.join(options["folder"], "actions", "object_select.action")):
