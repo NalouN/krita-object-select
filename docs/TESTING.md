@@ -27,6 +27,8 @@ dossier temporaire par l'importeur de Krita.
 - [ ] `Uninstall.bat` : les entrées disparaissent et les autres plugins restent actifs.
 
 ### Dans Krita
+- [ ] Mise à jour : mettre `VERSION = "0.0.1"` dans une copie de test de `updates.py`. Le (!) apparaît, la fenêtre explique quoi
+      faire et le bouton copie l'adresse. Sans connexion, aucun message.
 - [ ] Panneau *Object Select* : les deux boutons marchent avec les deux méthodes ; infobulle avec le raccourci (IA seulement) ;
       couleurs et icônes lisibles en thème clair et sombre, y compris en changeant de thème sans redémarrer.
 - [ ] Sans sélection, un bouton du panneau écrit l'erreur en bas du panneau ; un raccourci ouvre une fenêtre. La méthode

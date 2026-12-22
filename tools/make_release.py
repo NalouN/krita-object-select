@@ -36,6 +36,9 @@ def main():
     with open(os.path.join(c.ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
         if "## " + version not in f.read():
             raise SystemExit("Add a section for {} to CHANGELOG.md first.".format(version))
+    with open(os.path.join(c.PLUGIN, "updates.py"), encoding="utf-8") as f:
+        if 'VERSION = "{}"'.format(version) not in f.read():
+            raise SystemExit("Set VERSION to {} in updates.py first.".format(version))
     vendor = [c.vendor_file(entry) for entry in c.load_vendor()["files"]]
 
     top = "krita-object-select-" + version

@@ -14,7 +14,7 @@ selection, or mask the layer directly.
 
 - **One click or one shortcut.** A small panel, or Ctrl+Shift+O for a clean selection and Ctrl+Shift+M for a mask.
 - **Two methods.** A small AI model that recognises objects, and one that separates them by colour.
-- **Runs on your computer.** No account, nothing sent online, no graphics card needed.
+- **Runs on your computer.** Your images never leave it. No account, no graphics card needed.
 - **Works on the layers you choose.** The whole image, the current layer, or the current layer and those below.
 
 ## Install
@@ -33,7 +33,8 @@ You need Windows 10/11 and Krita **5.3** (tested with 5.3.1).
 
 - **With a file instead:** [download the zip](https://github.com/NalouN/krita-object-select/releases/latest/download/krita-object-select.zip),
   do not extract it, and choose it in **Tools > Scripts > Import Python Plugin from File...**
-- **Update:** restart Krita, then import again before using the plugin.
+- **Update:** a small **(!)** appears in the panel when a new version is out: click it. To update, restart Krita, then import
+  again before using the plugin. To know this, the panel asks GitHub for the latest version number, at most once a day.
 - **Uninstall:** download and extract the zip, close Krita and double-click `Uninstall.bat`. To only turn it off, untick *Object Select*
   in *Settings > Configure Krita > Python Plugin Manager*.
 - **The import does not work?** Download and extract the zip, close Krita and double-click `Install.bat`. If Windows shows a blue

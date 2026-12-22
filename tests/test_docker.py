@@ -72,6 +72,29 @@ class DockerTest(unittest.TestCase):
         panel.method.buttons["grabcut"].click()  # the shortcut always uses the AI
         self.assertEqual(tooltip(panel.select_button), "Fit the selection to the object.")
 
+    def test_update_button(self):
+        panel = self.panel()
+        self.assertTrue(panel.update_button.isHidden())
+        panel._update_check.found.emit("9.9.9")
+        self.assertFalse(panel.update_button.isHidden())
+        self.assertIn("9.9.9", panel.update_button.toolTip())
+        panel.widget().resize(200, 300)
+        panel.widget().layout().activate()
+        self.assertLessEqual(panel.update_button.geometry().right(), 200 - 8)  # inside the margin
+
+        def exec_(box):
+            self.assertIn("9.9.9", box.text())
+            box.clickedButton = lambda: box.buttons()[choice]
+
+        with mock.patch.object(docker.QMessageBox, "exec_", exec_), \
+                mock.patch.object(docker.QApplication, "clipboard") as clipboard:
+            choice = 0
+            panel.update_button.click()
+            clipboard.return_value.setText.assert_called_once_with(docker.ADDRESS)
+            choice = 1
+            panel.update_button.click()
+            clipboard.return_value.setText.assert_called_once()
+
     def test_main_button_follows_the_theme(self):
         panel = self.panel()
         before = QApplication.palette()

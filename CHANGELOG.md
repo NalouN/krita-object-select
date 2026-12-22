@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- A small (!) in the panel tells you when a new version is out, and how to install it. To know this, the panel asks GitHub for
+  the latest version number, at most once a day.
+
 ## 1.2.0
 
 - Easier to install: paste the address of the project in Krita, with nothing to download first.

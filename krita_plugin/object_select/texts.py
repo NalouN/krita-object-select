@@ -56,6 +56,24 @@ FRENCH = {
         "Recherche de l'objet...",
     "Done. If the result is not right, undo and try the other method.":
         "C'est fait. Si le résultat ne va pas, annule et essaie l'autre méthode.",
+    "Version {} is available. Click to see how to update.":
+        "La version {} est disponible. Clique pour voir comment mettre à jour.",
+    "<p><b>Object Select {version} is available.</b> <a href='{page}'>What's new</a></p>"
+    "<ol><li>Copy the address with the button below.</li>"
+    "<li>Save your work and restart Krita.</li>"
+    "<li>Open <b>Tools &gt; Scripts &gt; Import Python Plugin from Web...</b>, paste the address and "
+    "answer <b>Yes</b> to the questions.</li>"
+    "<li>Restart Krita again.</li></ol>":
+        "<p><b>Object Select {version} est disponible.</b> <a href='{page}'>Nouveautés</a></p>"
+        "<ol><li>Copie l'adresse avec le bouton ci-dessous.</li>"
+        "<li>Enregistre ton travail et redémarre Krita.</li>"
+        "<li>Ouvre <b>Outils &gt; Scripts &gt; Importer un module externe Python à partir d'Internet...</b>, colle "
+        "l'adresse et réponds <b>Oui</b> aux questions.</li>"
+        "<li>Redémarre Krita encore une fois.</li></ol>",
+    "Copy the address":
+        "Copier l'adresse",
+    "Later":
+        "Plus tard",
     "Object Mask":
         "Masque d'objet",
     "First click a layer in the Layers panel.":

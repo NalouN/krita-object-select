@@ -14,7 +14,7 @@ sélection Krita normale, ou directement un masque sur le calque.
 
 - **Un clic ou un raccourci.** Un petit panneau, ou Ctrl+Maj+O pour une sélection propre et Ctrl+Maj+M pour un masque.
 - **Deux méthodes.** Un petit modèle d'IA qui reconnaît les objets, et une méthode qui les sépare par la couleur.
-- **Tout se passe sur ton ordinateur.** Pas de compte, rien n'est envoyé en ligne, pas besoin de carte graphique.
+- **Tout se passe sur ton ordinateur.** Tes images n'en sortent jamais. Pas de compte, pas besoin de carte graphique.
 - **Travaille sur les calques que tu choisis.** Toute l'image, le calque actif, ou le calque actif et ceux du dessous.
 
 ## Installation
@@ -33,7 +33,9 @@ Il faut Windows 10/11 et Krita **5.3** (testé avec la 5.3.1).
 
 - **Avec un fichier :** [télécharge le zip](https://github.com/NalouN/krita-object-select/releases/latest/download/krita-object-select.zip),
   ne le décompresse pas, et choisis-le dans **Outils > Scripts > Importer un module externe Python à partir du fichier...**
-- **Mise à jour :** redémarre Krita, puis refais l'import avant d'utiliser le plugin.
+- **Mise à jour :** un petit **(!)** apparaît dans le panneau quand une nouvelle version est sortie : clique dessus. Pour mettre
+  à jour, redémarre Krita, puis refais l'import avant d'utiliser le plugin. Pour le savoir, le panneau demande à GitHub le
+  numéro de la dernière version, au plus une fois par jour.
 - **Désinstallation :** télécharge et décompresse le zip, ferme Krita et double-clique sur `Uninstall.bat`. Pour seulement le désactiver,
   décoche *Object Select* dans *Paramètres > Configuration de Krita > Gestionnaire de modules Python*.
 - **L'import ne marche pas ?** Télécharge et décompresse le zip, ferme Krita et double-clique sur `Install.bat`. Si Windows affiche un

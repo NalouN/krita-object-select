@@ -2,12 +2,13 @@
 from krita import DockWidget, Krita
 from PyQt5.QtCore import QEvent, QSize, Qt
 from PyQt5.QtGui import QIcon, QKeySequence, QPainter, QPalette
-from PyQt5.QtWidgets import (QApplication, QButtonGroup, QComboBox, QFormLayout, QHBoxLayout, QLabel, QPushButton,
-                             QSizePolicy, QVBoxLayout, QWidget)
+from PyQt5.QtWidgets import (QApplication, QButtonGroup, QComboBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox,
+                             QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
 from .extension import (ACTIONS, AI, ALL_LAYERS, COLOURS, CURRENT_AND_BELOW, CURRENT_LAYER, LAYERS_SETTING,
                         METHOD_SETTING, layers_setting, method_setting)
 from .texts import tr
+from .updates import ADDRESS, RELEASE_PAGE, UpdateCheck
 
 ICON_SIZE = QSize(18, 18)
 MAIN_STYLE = """
@@ -20,6 +21,10 @@ CHOICE_STYLE = """
 QPushButton {{ background: transparent; border: 1px solid {border}; border-radius: 4px; padding: 4px; }}
 QPushButton:hover {{ border-color: {back}; }}
 QPushButton:checked {{ background: {tint}; border-color: {back}; }}
+"""
+UPDATE_STYLE = """
+QPushButton { background: #e8a33d; color: #2b1c00; font-weight: bold; border: none; border-radius: 10px; padding: 0; }
+QPushButton:hover { background: #f5b95c; }
 """
 
 
@@ -123,6 +128,40 @@ class MethodChoice(QWidget):
         super().showEvent(event)
 
 
+class UpdateButton(PanelButton):
+    """Small (!), only visible when a newer version exists."""
+
+    def __init__(self):
+        super().__init__("!")
+        self._version = ""
+        self.setStyleSheet(UPDATE_STYLE)
+        self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.setFixedSize(20, 20)
+        self.hide()
+        self.clicked.connect(self._explain)
+
+    def announce(self, version):
+        self._version = version
+        self.setToolTip(tr("Version {} is available. Click to see how to update.").format(version))
+        self.show()
+
+    def _explain(self):
+        box = QMessageBox(self.window())
+        box.setWindowTitle("Object Select")
+        box.setTextFormat(Qt.RichText)
+        box.setText(tr("<p><b>Object Select {version} is available.</b> <a href='{page}'>What's new</a></p>"
+                       "<ol><li>Copy the address with the button below.</li>"
+                       "<li>Save your work and restart Krita.</li>"
+                       "<li>Open <b>Tools &gt; Scripts &gt; Import Python Plugin from Web...</b>, paste the address and "
+                       "answer <b>Yes</b> to the questions.</li>"
+                       "<li>Restart Krita again.</li></ol>").format(version=self._version, page=RELEASE_PAGE))
+        copy = box.addButton(tr("Copy the address"), QMessageBox.AcceptRole)
+        box.addButton(tr("Later"), QMessageBox.RejectRole)
+        box.exec_()
+        if box.clickedButton() is copy:
+            QApplication.clipboard().setText(ADDRESS)
+
+
 class LayersChoice(QComboBox):
     def __init__(self):
         super().__init__()
@@ -178,10 +217,20 @@ class ObjectSelectDocker(DockWidget):
         policy = self.status.sizePolicy()
         policy.setHorizontalPolicy(QSizePolicy.Ignored)  # a long path in a message must not widen the panel
         self.status.setSizePolicy(policy)
-        rows.addWidget(self.status)
+        self.update_button = UpdateButton()
+        bottom = QHBoxLayout()
+        bottom.addWidget(self.status, 1)
+        bottom.addWidget(self.update_button, 0, Qt.AlignTop)
+        rows.addLayout(bottom)
         rows.addStretch()
         self.setWidget(panel)
         self._show_hint()
+        self._update_check = UpdateCheck(self)
+        self._update_check.found.connect(self.update_button.announce)
+
+    def showEvent(self, event):  # a hidden panel asks nothing
+        self._update_check.start()
+        super().showEvent(event)
 
     def _show_hint(self):
         self.status.setText(tr("Draw a rough selection around an object, then click a button."))

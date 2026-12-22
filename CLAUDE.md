@@ -10,6 +10,8 @@ pages de présentation, à garder synchronisées et lisibles par un artiste qui 
 - `krita_plugin/object_select/docker.py` : panneau (sélection, masque, choix de la méthode et des calques, ligne de message). Appelle
   `ObjectSelectExtension.run` ; les raccourcis passent par `ACTIONS` et utilisent toujours l'IA, sauf l'action GrabCut.
 - `krita_plugin/object_select/segmentation.py` : les deux méthodes (numpy, OpenCV, ONNX Runtime). N'importe ni Qt ni `krita`.
+- `krita_plugin/object_select/updates.py` : `VERSION` du plugin et recherche d'une version plus récente (API GitHub, une fois par
+  jour au plus, quand le panneau s'affiche, silencieuse en cas d'échec). Le (!) est dans `docker.py`.
 - `krita_plugin/object_select/texts.py` : traductions françaises (module pur).
 - `krita_plugin/object_select.action` : raccourcis par défaut (Ctrl+Maj+O et Ctrl+Maj+M, libres dans Krita 5.3).
 - `libs/` et `models/` dans ce dossier : remplis par `setup_dev.py` ou `install.ps1`, ignorés par Git.
@@ -56,7 +58,7 @@ sélection ; GrabCut utilise sa forme exacte et ne sélectionne rien en dehors.
   français.
 - Nouvelle dépendance ou nouvelle version : `vendor.json` et THIRD_PARTY.md, puis `setup_dev.py` et `run_tests.py`.
 - Tout changement visible par l'utilisateur ajoute une ligne à CHANGELOG.md (section « Unreleased »).
-- Release : renommer « Unreleased » en numéro de version dans CHANGELOG.md, `run_tests.py`, checklist de docs/TESTING.md,
+- Release : renommer « Unreleased » en numéro de version dans CHANGELOG.md, même numéro dans `VERSION` (`updates.py`), `run_tests.py`, checklist de docs/TESTING.md,
   `make_release.py <version>`, `run_tests.py --zip dist/krita-object-select.zip`, `make_install_branch.py`. Ensuite, dans cet
   ordre : `git push --force origin master`, `run_tests.py --zip https://github.com/NalouN/krita-object-select` (l'import
   depuis Internet), push de `main` (les README demandent la branche en ligne), puis
