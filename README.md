@@ -17,6 +17,9 @@ selection, or mask the layer directly.
 - **Runs on your computer.** Your images never leave it. No account, no graphics card needed.
 - **Works on the layers you choose.** The whole image, the current layer, or the current layer and those below.
 
+> **You also use Substance 3D Painter?** Try [Krita Bridge](https://github.com/NalouN/painter-krita-bridge), by the same author: paint your
+> textures in Krita, and get them back in Painter with Ctrl+S.
+
 ## Install
 
 You need Windows 10/11 and Krita **5.3** (tested with 5.3.1).
@@ -113,6 +116,8 @@ Setup, tests and tools: [CONTRIBUTING.md](CONTRIBUTING.md). What changed: [CHANG
 
 Made by **Jeremy Roman**, 3D artist at **Nosense Studio**: [naloun.com](https://www.naloun.com/) ·
 [Gumroad](https://naloun.gumroad.com/)
+
+Find it useful? A star on GitHub, a tip on Gumroad or some feedback (bugs, ideas, images that give a poor result) all help.
 
 ## License
 

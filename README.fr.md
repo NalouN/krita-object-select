@@ -17,6 +17,9 @@ sélection Krita normale, ou directement un masque sur le calque.
 - **Tout se passe sur ton ordinateur.** Tes images n'en sortent jamais. Pas de compte, pas besoin de carte graphique.
 - **Travaille sur les calques que tu choisis.** Toute l'image, le calque actif, ou le calque actif et ceux du dessous.
 
+> **Tu utilises aussi Substance 3D Painter ?** Essaie [Krita Bridge](https://github.com/NalouN/painter-krita-bridge), du même auteur : peins
+> tes textures dans Krita, et retrouve-les dans Painter avec Ctrl+S.
+
 ## Installation
 
 Il faut Windows 10/11 et Krita **5.3** (testé avec la 5.3.1).
@@ -114,6 +117,9 @@ Les informations pour les développeurs sont dans [CONTRIBUTING.md](CONTRIBUTING
 
 Créé par **Jeremy Roman**, artiste 3D chez **Nosense Studio** : [naloun.com](https://www.naloun.com/) ·
 [Gumroad](https://naloun.gumroad.com/)
+
+Le plugin t'est utile ? Une étoile sur GitHub, un don sur Gumroad ou un retour (bug, idée, image qui donne un mauvais
+résultat) aident beaucoup.
 
 ## Licence
 
