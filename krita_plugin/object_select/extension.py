@@ -102,8 +102,7 @@ class ObjectSelectExtension(Extension):
             except segmentation.NoBackground:
                 raise UserError(tr("The colour method (GrabCut) needs some background around the object. "
                                    "Draw a smaller selection, or use the AI."))
-            selection = Selection()
-            selection.setPixelData(QByteArray(mask.tobytes()), *area)
+            selection = _new_selection(doc, mask, area)
             if to_mask:
                 transparency_mask = doc.createTransparencyMask(tr("Object Mask"))
                 transparency_mask.setSelection(selection)
@@ -175,6 +174,21 @@ def _work_area(doc):
                     min(doc.width(), x + width + margin) - left,
                     min(doc.height(), y + height + margin) - top)
     raise UserError(tr("First draw a selection (rectangle or lasso) around the object."))
+
+
+def _new_selection(doc, mask, area):
+    """The mask as a Krita selection, with an outline (the "marching ants") that Krita will draw."""
+    # Krita thinks that the outline of a new Selection is up to date, even after setPixelData: it would draw nothing.
+    # Only invert() marks an outline as outdated, on a selection that belongs to an image and fits in it. subtract() passes
+    # this mark on, without selecting anything.
+    outdated = doc.selection().duplicate()
+    outdated.clear()
+    outdated.select(0, 0, 1, 1, 255)
+    outdated.invert()
+    selection = Selection()
+    selection.subtract(outdated)
+    selection.setPixelData(QByteArray(mask.tobytes()), *area)
+    return selection
 
 
 def _current_layer(doc):

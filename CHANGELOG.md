@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3
+
+- Fixed: the outline of the new selection was not drawn on the image after *Select the object*.
+
 ## 1.3.2
 
 - The panel shows the version of the plugin, at the bottom right.

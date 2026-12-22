@@ -192,6 +192,19 @@ class ExtensionTest(unittest.TestCase):
         self.assertIsNone(self.refine(doc, self.plugin._select_ai))
         self.assertTrue(self.selected(doc)[220, 300])
 
+    def test_new_selection_is_exactly_the_mask(self):
+        """_new_selection makes Krita redraw the outline: this must not change what is selected."""
+        doc, _disc = self.document()
+        mask = np.random.default_rng(2).integers(0, 256, (90, 120), np.uint8)
+        for rough in ((50, 50, 200, 200), (-40, -40, W + 80, H + 80)):  # inside the document, then larger
+            with self.subTest(rough=rough):
+                self.select(doc, *rough)
+                doc.setSelection(extension._new_selection(doc, mask, (200, 150, 120, 90)))
+                pixels = np.frombuffer(bytes(doc.selection().pixelData(-50, -50, W + 100, H + 100)), np.uint8)
+                expected = np.zeros((H + 100, W + 100), np.uint8)
+                expected[200:290, 250:370] = mask
+                self.assertTrue(np.array_equal(pixels.reshape(expected.shape), expected))
+
     def test_no_document(self):
         for method in self.each_method():
             self.assertIn("No document", self.refine(None, method))
