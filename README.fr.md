@@ -2,7 +2,7 @@
 
 [English](README.md) · **Français**
 
-![Trace une sélection grossière, lance Object Select, puis masque ou détoure l'objet](docs/images/steps.fr.png)
+![Trace une sélection grossière, lance Object Select, puis masque ou détoure l'objet](docs/images/demo.fr.gif)
 
 **[⬇ Télécharger pour Windows](https://github.com/NalouN/krita-object-select/releases/latest/download/krita-object-select.zip)** · [Installation](#installation) · [Utilisation](#utilisation) ·
 [En cas de problème](#en-cas-de-problème)

@@ -2,7 +2,7 @@
 
 **English** · [Français](README.fr.md)
 
-![Draw a rough selection, run Object Select, then mask or cut out the object](docs/images/steps.png)
+![Draw a rough selection, run Object Select, then mask or cut out the object](docs/images/demo.gif)
 
 **[⬇ Download for Windows](https://github.com/NalouN/krita-object-select/releases/latest/download/krita-object-select.zip)** · [Install](#install) · [How to use it](#how-to-use-it) ·
 [If something goes wrong](#if-something-goes-wrong)
