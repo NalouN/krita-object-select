@@ -6,7 +6,7 @@ from datetime import date
 from krita import Krita
 from PyQt5.QtCore import QObject, QUrl, pyqtSignal
 
-VERSION = "1.3.1"  # checked by tools/make_release.py
+VERSION = "1.3.2"  # checked by tools/make_release.py
 ADDRESS = "https://github.com/NalouN/krita-object-select"  # what users paste in Krita to install
 RELEASE_PAGE = ADDRESS + "/releases/latest"
 API_URL = "https://api.github.com/repos/NalouN/krita-object-select/releases/latest"

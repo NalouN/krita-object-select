@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.2
 
 - The panel shows the version of the plugin, at the bottom right.
 
