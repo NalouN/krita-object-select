@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=Krita/PythonPlugin
+X-KDE-Library=object_select
+X-Python-2-Compatible=false
+X-Krita-Manual=Manual.html
+Name=Object Select
+Name[fr]=Object Select
+Comment=Draw a rough selection around an object and get a clean one, with GrabCut or a local AI model.
+Comment[fr]=Trace une sélection grossière autour d'un objet et obtiens une sélection propre, avec GrabCut ou une IA locale.
