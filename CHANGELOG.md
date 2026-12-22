@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The panel shows the version of the plugin, at the bottom right.
+
 ## 1.3.1
 
 - When the AI cannot start because Microsoft Visual C++ is missing or too old, the message says so, with a link to install it.

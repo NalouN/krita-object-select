@@ -58,7 +58,7 @@ sélection ; GrabCut utilise sa forme exacte et ne sélectionne rien en dehors.
   français.
 - Nouvelle dépendance ou nouvelle version : `vendor.json` et THIRD_PARTY.md, puis `setup_dev.py` et `run_tests.py`.
 - Tout changement visible par l'utilisateur ajoute une ligne à CHANGELOG.md (section « Unreleased »).
-- Release : renommer « Unreleased » en numéro de version dans CHANGELOG.md, même numéro dans `VERSION` (`updates.py`), `run_tests.py`, checklist de docs/TESTING.md,
+- Release : renommer « Unreleased » en numéro de version dans CHANGELOG.md, même numéro dans `VERSION` (`updates.py`), `render_panel.py` (l'image du panneau montre la version), `run_tests.py`, checklist de docs/TESTING.md,
   `make_release.py <version>`, `run_tests.py --zip dist/krita-object-select.zip`, `make_install_branch.py`. Ensuite, dans cet
   ordre : `git push --force origin master`, `run_tests.py --zip https://github.com/NalouN/krita-object-select` (l'import
   depuis Internet), push de `main` (les README demandent la branche en ligne), puis

@@ -8,7 +8,7 @@ from PyQt5.QtWidgets import (QApplication, QButtonGroup, QComboBox, QFormLayout,
 from .extension import (ACTIONS, AI, ALL_LAYERS, COLOURS, CURRENT_AND_BELOW, CURRENT_LAYER, LAYERS_SETTING,
                         METHOD_SETTING, layers_setting, method_setting)
 from .texts import as_html, tr
-from .updates import ADDRESS, RELEASE_PAGE, UpdateCheck
+from .updates import ADDRESS, RELEASE_PAGE, VERSION, UpdateCheck
 
 ICON_SIZE = QSize(18, 18)
 MAIN_STYLE = """
@@ -224,6 +224,9 @@ class ObjectSelectDocker(DockWidget):
         bottom.addWidget(self.update_button, 0, Qt.AlignTop)
         rows.addLayout(bottom)
         rows.addStretch()
+        self.version = QLabel("v" + VERSION)
+        self.version.setEnabled(False)  # greyed out, in the colours of the theme
+        rows.addWidget(self.version, 0, Qt.AlignRight)
         self.setWidget(panel)
         self._show_hint()
         self._update_check = UpdateCheck(self)

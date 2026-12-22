@@ -19,6 +19,7 @@ def dark_palette():
                          ((QPalette.WindowText, QPalette.ButtonText, QPalette.Text), "#d6d6d6")):
         for role in roles:
             palette.setColor(role, QColor(color))
+    palette.setColor(QPalette.Disabled, QPalette.WindowText, QColor("#868686"))
     return palette
 
 
