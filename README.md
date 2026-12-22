@@ -72,12 +72,7 @@ For anything else, open an [issue](https://github.com/NalouN/krita-object-select
 
 ## For developers
 
-- `krita_plugin/object_select/extension.py`: menu actions, reading and writing in Krita.
-- `krita_plugin/object_select/segmentation.py`: both methods, without any Krita code.
-- `vendor.json`: libraries and models, with their address and checksum.
-- In a git clone, `Install.bat` links the plugin folder instead of copying it, and downloads the dependencies.
-- Tests, with Python 3.13 and the plugin installed: `python -m unittest discover -s tests -v`
-- Release zip: `python tools/make_release.py 1.0.0`
+Setup, tests and tools: [CONTRIBUTING.md](CONTRIBUTING.md). What changed: [CHANGELOG.md](CHANGELOG.md).
 
 ## Related projects
 

@@ -72,7 +72,7 @@ Si l'une donne un mauvais résultat, annule et essaie l'autre.
 
 Pour le reste, ouvre une [issue](https://github.com/NalouN/krita-object-select/issues), en français ou en anglais.
 
-Les informations pour les développeurs sont dans le [README anglais](README.md#for-developers).
+Les informations pour les développeurs sont dans [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais).
 
 ## Projet lié
 

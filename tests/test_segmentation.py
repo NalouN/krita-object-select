@@ -1,21 +1,12 @@
-"""Tests that run without Krita: python -m unittest discover -s tests -v
-
-They need the Python version Krita uses (3.13) and the installed libraries:
-set OBJECT_SELECT_INSTALL to an installed object_select folder, by default the one in Krita.
-"""
+"""Both methods on simple drawn images. Run with: python tools/run_tests.py"""
 import os
-import sys
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INSTALL = os.environ.get("OBJECT_SELECT_INSTALL") or os.path.join(
-    os.environ.get("APPDATA", ""), "krita", "pykrita", "object_select")
-sys.path[:0] = [os.path.join(ROOT, "krita_plugin", "object_select"), os.path.join(INSTALL, "libs")]
+import cv2
+import numpy as np
+from object_select import segmentation
 
-import cv2  # noqa: E402
-import numpy as np  # noqa: E402
-import segmentation  # noqa: E402
-
+MODELS = os.path.join(os.path.dirname(segmentation.__file__), "models")
 CENTER, RADIUS = (150, 110), 60
 
 
@@ -72,7 +63,7 @@ class GrabCutTest(unittest.TestCase):
 class MobileSamTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.sam = segmentation.MobileSam(os.path.join(INSTALL, "models"))
+        cls.sam = segmentation.MobileSam(MODELS)
 
     def test_finds_the_object(self):
         for factor in (1, 5):
@@ -87,7 +78,3 @@ class MobileSamTest(unittest.TestCase):
         turned = np.ascontiguousarray(np.rot90(image))  # x, y -> y, width - x
         mask = self.sam.segment(turned, (box[1], 300 - box[2], box[3], 300 - box[0]))
         self.assertGreater(overlap(mask, np.rot90(truth)), 0.95)
-
-
-if __name__ == "__main__":
-    unittest.main()
