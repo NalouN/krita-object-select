@@ -4,6 +4,7 @@
 #
 #   - copy (default): the plugin is copied, the downloaded folder can be deleted afterwards.
 #   - link (-Link, default in a git clone): the plugin folder is a junction to this one, handy for development.
+# Krita can also import the release zip by itself (see README.md): same result as the copy.
 # The *Dir and KritaRc parameters are for tests (installing into a throwaway folder).
 param(
     [switch]$Link,
@@ -13,6 +14,7 @@ param(
     [switch]$NoAppCheck,  # tests only
     [string]$Lang = (Get-UICulture).TwoLetterISOLanguageName,
     [string]$PykritaDir = (Join-Path $env:APPDATA 'krita\pykrita'),
+    [string]$ActionsDir = (Join-Path (Split-Path $PykritaDir) 'actions'),
     [string]$KritaRc = (Join-Path $env:LOCALAPPDATA 'kritarc')
 )
 $ErrorActionPreference = 'Stop'
@@ -24,6 +26,7 @@ if (-not $Link -and -not $Copy) { $Link = Test-Path -LiteralPath (Join-Path $roo
 $source = Join-Path $root 'krita_plugin\object_select'
 $dest = Join-Path $PykritaDir 'object_select'
 $desktopDest = Join-Path $PykritaDir 'object_select.desktop'
+$actionDest = Join-Path $ActionsDir 'object_select.action'  # default shortcuts
 
 function T($en, $fr) { if ($Lang -eq 'fr') { $fr } else { $en } }
 function Write-Ok($text) { Write-Host "  [OK] $text" -ForegroundColor Green }
@@ -112,7 +115,6 @@ function Remove-Previous {
 }
 
 function Get-VendorFile($file) {
-    # Included in the release zip, downloaded in a git clone. Checked in both cases.
     $path = Join-Path $root "vendor\$($file.name)"
     if (-not (Test-Path -LiteralPath $path)) {
         Write-Host (T "  Downloading $($file.name)..." "  Telechargement de $($file.name)...")
@@ -130,10 +132,10 @@ function Get-VendorFile($file) {
 
 function Install-Dependencies($files) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $libs = Join-Path $dest 'libs'
-    $models = Join-Path $dest 'models'
+    $libs = Join-Path $source 'libs'
+    $models = Join-Path $source 'models'
     foreach ($dir in $libs, $models) {
-        if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }  # -Link: from a previous install
+        if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
         New-Item -ItemType Directory $dir | Out-Null
     }
     foreach ($path in $files) {
@@ -154,7 +156,10 @@ function Invoke-Install {
     $kritaDir = Find-KritaDir
     if ($kritaDir) { Test-KritaPython $kritaDir $vendor.python }
     Wait-KritaClosed
-    $files = @($vendor.files | ForEach-Object { Get-VendorFile $_ })  # before touching the installed version
+    # Included in the release zip, missing in a new git clone. The last file tells whether they are complete.
+    if (-not (Test-Path -LiteralPath (Join-Path $source "models\$($vendor.files[-1].name)"))) {
+        Install-Dependencies @($vendor.files | ForEach-Object { Get-VendorFile $_ })
+    }
 
     New-Item -ItemType Directory -Force $PykritaDir | Out-Null
     Remove-Previous
@@ -163,11 +168,12 @@ function Invoke-Install {
     } else {
         New-Item -ItemType Directory $dest | Out-Null
         New-Item -ItemType File (Join-Path $dest $marker) | Out-Null  # first: an interrupted copy can be replaced
-        Get-ChildItem -LiteralPath $source -Force | Where-Object { $_.Name -notin '__pycache__', 'libs', 'models' } |
+        Get-ChildItem -LiteralPath $source -Force | Where-Object { $_.Name -ne '__pycache__' } |
             Copy-Item -Destination $dest -Recurse -Force
     }
-    Install-Dependencies $files
     Copy-Item -LiteralPath (Join-Path $root 'krita_plugin\object_select.desktop') $desktopDest -Force
+    New-Item -ItemType Directory -Force $ActionsDir | Out-Null
+    Copy-Item -LiteralPath (Join-Path $root 'krita_plugin\object_select.action') $actionDest -Force
     Set-KritaPlugin $true
     Write-Ok (T 'Plugin installed and enabled' 'Plugin installe et active')
     if (-not $kritaDir) { Write-Note (T 'Krita not found in its usual location. The plugin was installed anyway.' `
@@ -181,7 +187,9 @@ function Invoke-Install {
 function Invoke-Uninstall {
     Wait-KritaClosed
     Remove-Previous
-    if (Test-Path -LiteralPath $desktopDest) { Remove-Item -LiteralPath $desktopDest -Force }
+    foreach ($file in $desktopDest, $actionDest) {
+        if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force }
+    }
     Set-KritaPlugin $false
     Write-Ok (T 'Object Select is uninstalled.' 'Object Select est desinstalle.')
 }

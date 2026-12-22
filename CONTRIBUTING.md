@@ -30,7 +30,8 @@ python tools/setup_dev.py                 # libraries and AI models, once
 python tools/run_tests.py                 # tests, inside Krita but without its window
 python tools/segment_image.py photo.png --box 120 80 640 700   # preview of both methods
 python tools/doctor.py                    # Krita, installed plugin, dependencies, log
-python tools/make_release.py 1.0.0        # zip in dist/
+python tools/make_release.py 1.1.0        # zip in dist/
+python tools/run_tests.py --zip dist/krita-object-select.zip   # same tests on the zip
 ```
 
 If Krita is not in its usual folder, set `KRITA_DIR` to the folder that contains `krita.exe`.

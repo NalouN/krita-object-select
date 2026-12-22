@@ -8,22 +8,31 @@ python tools/run_tests.py
 ```
 
 Ils tournent dans le Python de Krita, sans ouvrir sa fenêtre : les deux méthodes sur des images dessinées, le plugin sur de
-vrais documents Krita (8 et 16 bits, transparence, sélections hors du document, erreurs) et les traductions. Ils ne
+vrais documents Krita (8 et 16 bits, transparence, masques, sélections hors du document, erreurs) et les traductions. Ils ne
 couvrent ni le menu, ni les raccourcis, ni l'installation.
+
+`python tools/run_tests.py --zip dist/krita-object-select.zip` lance les mêmes tests sur le zip de release, installé dans un
+dossier temporaire par l'importeur de Krita.
 
 ## Checklist manuelle avant une version
 
 ### Installation
-- [ ] `Install.bat` depuis le zip décompressé : les deux entrées sont dans *Outils > Scripts*, sans rien cocher.
-- [ ] Relancer `Install.bat` par-dessus : tout marche encore et les raccourcis sont conservés.
-- [ ] Krita ouvert : l'installeur demande de le fermer.
+- [ ] *Outils > Scripts > Importer un module externe Python à partir du fichier...* avec le zip, puis redémarrage : les trois
+      entrées sont dans *Outils > Scripts* et les deux raccourcis marchent.
+- [ ] Importer de nouveau par-dessus, juste après un redémarrage : tout marche encore.
+- [ ] `Install.bat` depuis le zip décompressé : même résultat, raccourcis personnalisés conservés.
+- [ ] Krita ouvert : `Install.bat` demande de le fermer.
 - [ ] `Uninstall.bat` : les entrées disparaissent et les autres plugins restent actifs.
 
 ### Dans Krita
+- [ ] Panneau *Object Select* : trois boutons avec icône, qui marchent ; infobulle avec le raccourci ; icônes lisibles en thème
+      clair et sombre.
+- [ ] Ctrl+Maj+M sur un calque, sur un groupe, puis avec un masque actif : le masque arrive au bon endroit, et la sélection
+      disparaît. Annuler enlève le masque.
+- [ ] Liste des calques : avec un line art au-dessus, « Calque actif et dessous » l'ignore ; « Calque actif » trouve un objet
+      caché. Le document ne change pas, et le choix est gardé après un redémarrage.
 - [ ] IA et GrabCut, avec une sélection au rectangle puis au lasso, sur une photo et sur un dessin.
 - [ ] Objet réparti sur plusieurs calques.
-- [ ] Un raccourci clavier attribué à chaque action fonctionne.
 - [ ] Annuler rend la sélection de départ.
-- [ ] Ajouter un masque de transparence après la sélection : le masque suit l'objet.
 - [ ] Document CMJN ou 16 bits, et grande image (8K) : le résultat est bon et l'attente acceptable.
 - [ ] Sans document, puis sans sélection : le message est clair.

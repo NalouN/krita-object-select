@@ -9,40 +9,55 @@
 
 **Draw a rough selection around an object, and get a clean one.**
 
-Object Select is a free, open-source Krita plugin, similar to Photoshop's object selection tool. The result is a normal
-Krita selection: use it to make a mask, cut out the object, or paint inside it.
+Object Select is a free, open-source Krita plugin, similar to Photoshop's object selection tool. Get a normal Krita
+selection, or mask the layer directly.
 
+- **One click or one shortcut.** A small panel, or Ctrl+Shift+O for a clean selection and Ctrl+Shift+M for a mask.
 - **Two methods.** A small AI model that recognises objects, and GrabCut, which separates them by colour.
 - **Runs on your computer.** No account, nothing sent online, no graphics card needed.
-- **Works on what you see.** The object can be spread over several layers.
+- **Works on the layers you choose.** The whole image, the current layer, or the current layer and those below.
 
 ## Install
 
 You need Windows 10/11 and Krita **5.3** (tested with 5.3.1).
 
 1. **[Download krita-object-select.zip](https://github.com/NalouN/krita-object-select/releases/latest/download/krita-object-select.zip)**
-   (about 115 MB, the AI model is included) and extract it (right-click > *Extract All*).
-2. Close Krita.
-3. Double-click **`Install.bat`**.
+   (about 91 MB, the AI model is included). Do not extract it.
+2. In Krita: **Tools > Scripts > Import Python Plugin from File...**, then choose the zip.
+3. Answer **Yes** to enable the plugin, then restart Krita.
 
-You can delete the extracted folder afterwards.
-
-- **Windows shows a blue warning?** The file is not signed. Click *More info > Run anyway*. The script is readable:
-  [install.ps1](install.ps1).
-- **Update:** download the latest version and run `Install.bat` again.
-- **Uninstall:** double-click `Uninstall.bat`.
+- **Update:** restart Krita, then import the new zip before using the plugin.
+- **Uninstall:** extract the zip, close Krita and double-click `Uninstall.bat`. To only turn it off, untick *Object Select*
+  in *Settings > Configure Krita > Python Plugin Manager*.
+- **The import does not work?** Extract the zip, close Krita and double-click `Install.bat`. If Windows shows a blue
+  warning, the file is just not signed: click *More info > Run anyway*. The script is readable: [install.ps1](install.ps1).
 
 ## How to use it
 
 1. Draw a selection around the object, with the rectangle or the lasso. It should contain the whole object.
-2. Run **Tools > Scripts > Object Select (AI)**.
-3. The selection now fits the object.
+2. Click a button in the **Object Select** panel, or press its shortcut:
 
-**To make a mask:** right-click the layer, then *Add > Add Transparency Mask*. Krita builds it from the selection.
+| Button | Shortcut | Result |
+|---|---|---|
+| **Selection** | Ctrl+Shift+O | The selection fits the object |
+| **Mask** | Ctrl+Shift+M | The current layer gets a mask that shows only the object |
+| **GrabCut** | none | The selection fits the object, by colour |
 
-**To go faster:** give it a shortcut in *Settings > Configure Krita > Keyboard Shortcuts* (search for "Object Select").
+The mask does not erase anything: paint on it to correct it, or delete it to get the whole layer back. If the object is
+spread over several layers, put them in a group and click the group first.
 
-### Which version should I use?
+The list under the buttons sets **which layers are used to find the object**:
+
+- **All layers:** the image as you see it.
+- **Current layer:** only this layer (or group), even if others hide it.
+- **Current layer and below:** ignores everything above, such as line art or effects.
+
+Panel hidden? Tick it in *Settings > Dockers > Object Select*. The same actions are in *Tools > Scripts*, and you can add them
+to a toolbar with *Settings > Configure Toolbars*.
+
+To change the shortcuts: *Settings > Configure Krita > Keyboard Shortcuts*, then search for "Object Select".
+
+### AI or GrabCut?
 
 | | Best for | How it uses your selection |
 |---|---|---|
@@ -64,9 +79,11 @@ If one gives a poor result, undo and try the other.
 | *First draw a selection...* | Draw a selection on the canvas before running the plugin. |
 | *No object found...* | Draw the selection closer to the object, or try the other version. |
 | *GrabCut needs some background...* | The selection covers the whole image. Make it smaller, or use the AI version. |
-| *A library is missing...* or *The AI model is missing...* | Close Krita and run `Install.bat` again. |
-| *This version of Krita is not supported...* (installer) | Install Krita 5.3. |
+| *First click a layer...* | Click the layer to use in the Layers panel, then try again. |
+| *A library is missing...* or *The AI model is missing...* | Restart Krita and import the zip again. |
+| *This version of Krita is not supported...* (`Install.bat`) | Install Krita 5.3. |
 | The menu entries are missing | Tick *Object Select* in *Settings > Configure Krita > Python Plugin Manager*, then restart Krita. |
+| A shortcut does nothing | Set it again in *Settings > Configure Krita > Keyboard Shortcuts*: another plugin may use it. |
 
 For anything else, open an [issue](https://github.com/NalouN/krita-object-select/issues) in English or French.
 

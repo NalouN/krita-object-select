@@ -1,7 +1,7 @@
 """Builds the zip for GitHub Releases: python tools/make_release.py 1.0.0
 
-Install.bat, Uninstall.bat and the docs are at the root of the zip. The rest is in files/, with the libraries and the
-AI models, so installing works offline.
+The zip can be imported by Krita or installed with Install.bat. It contains the libraries and the AI models, so both work
+offline. Install.bat, Uninstall.bat and the docs are at the root, the rest is in files/.
 """
 import os
 import sys
@@ -45,8 +45,16 @@ def main():
         for prefix, items in (("", ROOT_ITEMS), ("files/", FILES_ITEMS)):
             for path in iter_files(items):
                 z.write(path, "{}/{}{}".format(top, prefix, os.path.relpath(path, c.ROOT).replace("\\", "/")))
+        plugin = top + "/files/krita_plugin/object_select/"
+        z.writestr(plugin, "")  # Krita's importer looks for this folder entry
+        z.writestr(plugin + ".installed_by_object_select", "")  # lets install.ps1 replace or remove it
         for path in vendor:
-            z.write(path, "{}/files/vendor/{}".format(top, os.path.basename(path)), zipfile.ZIP_STORED)
+            if path.endswith(".whl"):
+                with zipfile.ZipFile(path) as wheel:
+                    for name in c.wheel_files(wheel):
+                        z.writestr(plugin + "libs/" + name, wheel.read(name))
+            else:
+                z.write(path, plugin + "models/" + os.path.basename(path))
     print("{} ({:.0f} MB)".format(out, os.path.getsize(out) / 1e6))
 
 

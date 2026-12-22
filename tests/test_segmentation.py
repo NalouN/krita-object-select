@@ -6,6 +6,7 @@ import cv2
 import numpy as np
 from object_select import segmentation
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS = os.path.join(os.path.dirname(segmentation.__file__), "models")
 CENTER, RADIUS = (150, 110), 60
 
@@ -78,3 +79,25 @@ class MobileSamTest(unittest.TestCase):
         turned = np.ascontiguousarray(np.rot90(image))  # x, y -> y, width - x
         mask = self.sam.segment(turned, (box[1], 300 - box[2], box[3], 300 - box[0]))
         self.assertGreater(overlap(mask, np.rot90(truth)), 0.95)
+
+    def test_no_crumbs_far_from_the_object(self):
+        # First panel of the README image: the dashes of the drawn frame used to be selected with the mushroom.
+        data = np.fromfile(os.path.join(ROOT, "docs", "images", "steps.png"), np.uint8)
+        image = np.ascontiguousarray(cv2.imdecode(data, cv2.IMREAD_COLOR)[78:498, 60:508])
+        mask = self.sam.segment(image, (60, 28, 396, 398))
+        self.assertEqual(cv2.connectedComponents((mask > 127).astype(np.uint8))[0] - 1, 1)
+
+
+class CrumbsTest(unittest.TestCase):
+    def test_keeps_real_parts_and_drops_crumbs(self):
+        found = np.zeros((300, 300), bool)
+        found[20:120, 20:120] = True    # the object: 10000 px
+        found[200:220, 200:220] = True  # a separate part: 400 px
+        found[250:254, 20:25] = True    # a crumb: 20 px
+        expected = found.copy()
+        expected[250:254, 20:25] = False
+        self.assertTrue((segmentation._drop_crumbs(found) == expected).all())
+
+    def test_nothing_found(self):
+        with self.assertRaises(segmentation.ObjectNotFound):
+            segmentation._drop_crumbs(np.zeros((10, 10), bool))

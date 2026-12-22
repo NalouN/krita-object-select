@@ -22,6 +22,32 @@ def _is_french():
 FRENCH = {
     "Object Select (AI)":
         "Object Select (IA)",
+    "Object Select: Add Mask (AI)":
+        "Object Select : ajouter un masque (IA)",
+    "Selection":
+        "Sélection",
+    "Mask":
+        "Masque",
+    "Fit the selection to the object.":
+        "Resserre la sélection sur l'objet.",
+    "Mask the current layer with the object inside the selection.":
+        "Ajoute au calque actif un masque qui ne montre que l'objet sélectionné.",
+    "Fit the selection to the object, by colour.":
+        "Resserre la sélection sur l'objet, par la couleur.",
+    "Object Mask":
+        "Masque d'objet",
+    "First click a layer in the Layers panel.":
+        "Clique d'abord sur un calque dans le panneau Calques.",
+    "All layers":
+        "Tous les calques",
+    "Current layer":
+        "Calque actif",
+    "Current layer and below":
+        "Calque actif et dessous",
+    "Layers used to find the object.":
+        "Calques utilisés pour trouver l'objet.",
+    "Krita could not add a mask to this layer.":
+        "Krita n'a pas pu ajouter de masque à ce calque.",
     "No document is open.":
         "Aucun document ouvert.",
     "First draw a selection (rectangle or lasso) around the object.":
@@ -30,10 +56,10 @@ FRENCH = {
         "Aucun objet trouvé. Essaie une sélection plus proche de l'objet.",
     "GrabCut needs some background around the object. Draw a smaller selection, or use the AI version.":
         "GrabCut a besoin de voir du fond autour de l'objet. Trace une sélection plus petite, ou utilise la version IA.",
-    "A library is missing or does not match this version of Krita. Run Install.bat again.\n\n{}":
-        "Une librairie manque ou ne correspond pas à cette version de Krita. Relance Install.bat.\n\n{}",
-    "The AI model is missing: {}\nRun Install.bat again.":
-        "Le modèle IA est absent : {}\nRelance Install.bat.",
+    "A library is missing or does not match this version of Krita. Install the plugin again.\n\n{}":
+        "Une librairie manque ou ne correspond pas à cette version de Krita. Réinstalle le plugin.\n\n{}",
+    "The AI model is missing: {}\nInstall the plugin again.":
+        "Le modèle IA est absent : {}\nRéinstalle le plugin.",
     "Object Select failed: {}":
         "Object Select a échoué : {}",
 }

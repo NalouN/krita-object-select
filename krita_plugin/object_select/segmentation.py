@@ -11,6 +11,7 @@ import numpy as np
 GRABCUT_MAX_SIDE = 1000  # GrabCut gets slow on large images: it works on a reduced copy
 GRABCUT_ITERATIONS = 5
 SAM_SIDE = 1024          # input size expected by MobileSAM
+CRUMB_RATIO = 0.005      # AI: parts smaller than this, compared to the largest one, are noise
 
 ENCODER_FILE = "mobile_sam_image_encoder.onnx"
 DECODER_FILE = "sam_mask_decoder_single.onnx"
@@ -76,19 +77,31 @@ class MobileSam:
             "has_mask_input": np.zeros(1, np.float32),
             "orig_im_size": np.array([h, w], np.float32),
         })[0]
-        return _finish(masks[0, 0] > 0, w, h)
+        return _finish(_drop_crumbs(masks[0, 0] > 0), w, h)
+
+
+def _parts(found):
+    """Label of each pixel, and area of each label. Label 0 is the background, with an area of 0."""
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(found.astype(np.uint8), connectivity=8)
+    if count < 2:
+        raise ObjectNotFound()
+    areas = stats[:, cv2.CC_STAT_AREA].copy()
+    areas[0] = 0
+    return labels, areas
 
 
 def _largest_part(found):
-    count, labels, stats, _ = cv2.connectedComponentsWithStats(found.astype(np.uint8), connectivity=8)
-    if count < 2:  # label 0 is the background
-        raise ObjectNotFound()
-    return labels == 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    labels, areas = _parts(found)
+    return labels == int(np.argmax(areas))
+
+
+def _drop_crumbs(found):
+    """Removes specks but keeps the real separate parts of an object."""
+    labels, areas = _parts(found)
+    return (areas >= max(1, areas.max() * CRUMB_RATIO))[labels]
 
 
 def _finish(found, w, h):
-    if not found.any():
-        raise ObjectNotFound()
     mask = found.astype(np.uint8) * 255
     if mask.shape != (h, w):
         # Enlarge, then cut again: otherwise the edge would get blurrier as the image gets larger.

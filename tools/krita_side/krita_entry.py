@@ -64,6 +64,18 @@ def segment(options):
     return True
 
 
+def import_release(options):
+    """Installs a release zip into a temporary folder with Krita's importer, and returns the plugins folder."""
+    from plugin_importer.plugin_importer import PluginImporter
+
+    imported = PluginImporter(options["zip"], options["folder"], lambda plugin: True).import_all()
+    if [plugin["name"] for plugin in imported] != ["object_select"]:
+        raise ValueError("Krita imported {}".format(imported))
+    if not os.path.isfile(os.path.join(options["folder"], "actions", "object_select.action")):
+        raise ValueError("Krita did not import the shortcuts")
+    return os.path.join(options["folder"], "pykrita")
+
+
 def __main__(_args=None):
     options = json.loads(os.environ["OBJECT_SELECT_TASK"])
     with open(options["output"], "w", encoding="utf-8") as output:
@@ -73,7 +85,8 @@ def __main__(_args=None):
             # Krita may have loaded the installed version: use the one from this repository instead.
             for name in [n for n in sys.modules if n.split(".")[0] == "object_select"]:
                 del sys.modules[name]
-            sys.path[:0] = [os.path.join(ROOT, "krita_plugin"), os.path.join(ROOT, "krita_plugin", "object_select", "libs")]
+            plugins = import_release(options) if options.get("zip") else os.path.join(ROOT, "krita_plugin")
+            sys.path[:0] = [plugins, os.path.join(plugins, "object_select", "libs")]
             success = {"tests": run_tests, "segment": segment}[options["task"]](options)
         except Exception:
             traceback.print_exc()

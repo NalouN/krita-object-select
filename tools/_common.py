@@ -42,6 +42,17 @@ def vendor_file(entry):
     return path
 
 
+def wheel_files(wheel):
+    """Names of the files the plugin needs in an open wheel (a zip). Leaves out what it never loads."""
+    for name in wheel.namelist():
+        parts = name.split("/")
+        if (name.endswith(("/", ".pyi", ".pyc")) or "tests" in parts
+                or parts[-1].startswith("opencv_videoio_ffmpeg")  # reading videos
+                or (parts[0] == "onnxruntime" and parts[1] in ("tools", "transformers", "quantization"))):
+            continue
+        yield name
+
+
 def sha256(path):
     with open(path, "rb") as f:
         return hashlib.sha256(f.read()).hexdigest()
@@ -68,14 +79,14 @@ def run_in_krita(task, timeout=120, **options):
     krita_dir = find_krita_dir()
     if not krita_dir:
         raise SystemExit("Krita not found. Set KRITA_DIR to the folder that contains krita.exe.")
-    if not (os.path.isdir(os.path.join(LIBS, "cv2")) and os.path.isdir(MODELS)):
+    if not options.get("zip") and not (os.path.isdir(os.path.join(LIBS, "cv2")) and os.path.isdir(MODELS)):
         raise SystemExit("Libraries missing. Run first: python tools/setup_dev.py")
 
     with tempfile.TemporaryDirectory() as folder:
         output = os.path.join(folder, "output.txt")
         entry_dir = os.path.join(ROOT, "tools", "krita_side")
         env = dict(os.environ, PYTHONPATH=entry_dir, PYTHONDONTWRITEBYTECODE="1", OBJECT_SELECT_LANG="en",
-                   OBJECT_SELECT_TASK=json.dumps(dict(options, task=task, output=output)))
+                   OBJECT_SELECT_TASK=json.dumps(dict(options, task=task, output=output, folder=folder)))
         try:
             process = subprocess.run([os.path.join(krita_dir, "kritarunner.com"), "-s", "krita_entry"], cwd=entry_dir,
                                      env=env, timeout=timeout, stdin=subprocess.DEVNULL,

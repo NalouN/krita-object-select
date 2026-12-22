@@ -1,6 +1,7 @@
 """Krita side: menu actions, reading the image and the selection, writing the new selection."""
 import os
 import sys
+from collections import namedtuple
 
 from krita import Extension, Krita, Selection
 from PyQt5.QtCore import QByteArray, Qt
@@ -17,6 +18,30 @@ MARGIN = 0.15  # background kept around the selection, relative to its largest s
 MIN_SIZE = 4   # smallest usable selection, in pixels
 
 
+# Keep the names: keyboard shortcuts and toolbars depend on them. ``icon`` is one of Krita's icons.
+# Default shortcuts are in object_select.action, with the same icons.
+Action = namedtuple("Action", "name method to_mask icon menu label tooltip")
+ACTIONS = (
+    Action("object_select_ai", "_select_ai", False, "import-as-selectionMask",
+           tr("Object Select (AI)"), tr("Selection"), tr("Fit the selection to the object.")),
+    Action("object_select_mask", "_select_ai", True, "transparencyMask",
+           tr("Object Select: Add Mask (AI)"), tr("Mask"),
+           tr("Mask the current layer with the object inside the selection.")),
+    Action("object_select_grabcut", "_select_grabcut", False, "tool_similar_selection",
+           tr("Object Select (GrabCut)"), tr("GrabCut"), tr("Fit the selection to the object, by colour.")),
+)
+
+
+# Which layers the plugin looks at. The choice is made in the panel and kept in Krita's settings.
+ALL_LAYERS, CURRENT_LAYER, CURRENT_AND_BELOW = "all", "current", "below"
+SETTINGS = ("object_select", "layers")
+
+
+def layers_setting():
+    value = Krita.instance().readSetting(*SETTINGS, ALL_LAYERS)
+    return value if value in (CURRENT_LAYER, CURRENT_AND_BELOW) else ALL_LAYERS
+
+
 class UserError(Exception):
     """Expected problem, with a message an artist can understand."""
 
@@ -31,27 +56,29 @@ class ObjectSelectExtension(Extension):
 
     def createActions(self, window):
         # Action names are kept from the first version, so existing shortcuts still work.
-        for name, text, method in (
-            ("object_select_ai", tr("Object Select (AI)"), self._select_ai),
-            ("object_select_grabcut", tr("Object Select (GrabCut)"), self._select_grabcut),
-        ):
-            action = window.createAction(name, text, "tools/scripts")
-            action.triggered.connect(lambda _checked=False, method=method: self._run(method))
+        for item in ACTIONS:
+            action = window.createAction(item.name, item.menu, "tools/scripts")
+            action.setIconText(item.label)
+            action.setToolTip(item.tooltip)
+            method = getattr(self, item.method)
+            action.triggered.connect(
+                lambda _checked=False, method=method, to_mask=item.to_mask: self._run(method, to_mask))
 
-    def _run(self, method):
+    def _run(self, method, to_mask):
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
-            message = self._refine(method)
+            message = self._refine(method, to_mask)
         finally:
             QApplication.restoreOverrideCursor()
         if message:
             QMessageBox.information(None, "Object Select", message)
 
-    def _refine(self, method):
-        """Replaces the selection. Returns the message to show if it could not."""
+    def _refine(self, method, to_mask=False):
+        """Replaces the selection, or turns it into a mask. Returns the message to show if it could not."""
         try:
             doc = Krita.instance().activeDocument()
             area = _work_area(doc)
+            layer = _current_layer(doc) if to_mask else None
             segmentation = _load_segmentation()
             try:
                 mask = method(segmentation, doc, area)
@@ -62,7 +89,14 @@ class ObjectSelectExtension(Extension):
                                    "Draw a smaller selection, or use the AI version."))
             selection = Selection()
             selection.setPixelData(QByteArray(mask.tobytes()), *area)
-            doc.setSelection(selection)
+            if to_mask:
+                transparency_mask = doc.createTransparencyMask(tr("Object Mask"))
+                transparency_mask.setSelection(selection)
+                if not layer.addChildNode(transparency_mask, None):
+                    raise UserError(tr("Krita could not add a mask to this layer."))
+                doc.setSelection(None)  # like Krita: the selection has become the mask
+            else:
+                doc.setSelection(selection)
             doc.refreshProjection()
         except UserError as error:
             return str(error)
@@ -77,7 +111,7 @@ class ObjectSelectExtension(Extension):
         if self._sam is None:
             for name in (segmentation.ENCODER_FILE, segmentation.DECODER_FILE):
                 if not os.path.isfile(os.path.join(MODELS_DIR, name)):
-                    raise UserError(tr("The AI model is missing: {}\nRun Install.bat again.").format(name))
+                    raise UserError(tr("The AI model is missing: {}\nInstall the plugin again.").format(name))
             try:
                 self._sam = segmentation.MobileSam(MODELS_DIR)
             except ImportError as error:
@@ -103,7 +137,7 @@ def _load_segmentation():
 
 def _library_error(error):
     return UserError(tr("A library is missing or does not match this version of Krita. "
-                        "Run Install.bat again.\n\n{}").format(error))
+                        "Install the plugin again.\n\n{}").format(error))
 
 
 def _work_area(doc):
@@ -124,15 +158,54 @@ def _work_area(doc):
     raise UserError(tr("First draw a selection (rectangle or lasso) around the object."))
 
 
+def _current_layer(doc):
+    node = doc.activeNode()
+    if node is not None and node.type().endswith("mask"):
+        node = node.parentNode()
+    if node is None or node.parentNode() is None:  # the root has no parent
+        raise UserError(tr("First click a layer in the Layers panel."))
+    return node
+
+
+def _projection(doc, area):
+    """What the chosen layers look like, as a QImage in 8-bit sRGB, whatever the document uses."""
+    layers = layers_setting()
+    if layers == ALL_LAYERS:
+        return doc.projection(*area)
+
+    # Hide the other layers in a copy, so the user's document does not change. Krita shares the pixels: it is quick.
+    layer = _current_layer(doc)
+    copy = doc.clone()
+    try:
+        node = copy.nodeByUniqueID(layer.uniqueId())
+        node.setVisible(True)
+        while node.parentNode() is not None:
+            siblings = node.parentNode().childNodes()  # from bottom to top
+            position = [sibling.uniqueId() for sibling in siblings].index(node.uniqueId())
+            for index, sibling in enumerate(siblings):
+                if sibling.type().endswith("mask"):
+                    continue  # the masks of a parent group still apply
+                if index > position or (index < position and layers == CURRENT_LAYER):
+                    sibling.setVisible(False)
+            node = node.parentNode()
+        copy.refreshProjection()
+        copy.waitForDone()
+        return copy.projection(*area)
+    finally:
+        copy.setModified(False)  # no question about saving it
+        copy.close()
+
+
 def _read_image(doc, area):
-    """The visible image as a BGR array. Krita converts it to 8-bit sRGB, whatever the document uses."""
+    """The chosen layers as a BGR array."""
     import numpy as np
 
+    projection = _projection(doc, area)
     # On grey rather than black: a dark object on a transparent layer must stay visible.
     image = QImage(area[2], area[3], QImage.Format_RGB32)
     image.fill(QColor(128, 128, 128))
     painter = QPainter(image)
-    painter.drawImage(0, 0, doc.projection(*area))
+    painter.drawImage(0, 0, projection)
     painter.end()
 
     pixels = image.constBits()

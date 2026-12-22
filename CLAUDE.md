@@ -7,17 +7,22 @@ pages de présentation, à garder synchronisées et lisibles par un artiste qui 
 ## Structure
 - `krita_plugin/object_select/extension.py` : côté Krita (PyQt5, `krita`) : actions du menu, lecture de l'image et de la
   sélection, écriture du résultat, messages à l'utilisateur (`UserError`).
+- `krita_plugin/object_select/docker.py` : panneau avec un bouton par action (`ACTIONS` dans `extension.py`).
 - `krita_plugin/object_select/segmentation.py` : les deux méthodes (numpy, OpenCV, ONNX Runtime). N'importe ni Qt ni `krita`.
 - `krita_plugin/object_select/texts.py` : traductions françaises (module pur).
+- `krita_plugin/object_select.action` : raccourcis par défaut (Ctrl+Maj+O et Ctrl+Maj+M, libres dans Krita 5.3).
 - `libs/` et `models/` dans ce dossier : remplis par `setup_dev.py` ou `install.ps1`, ignorés par Git.
 - `vendor.json` : dépendances exactes (adresse + SHA-256), lues par `install.ps1` et par les outils. `python` = version de
   Python de Krita (`cp313` pour Krita 5.3).
+- Zip de release : importable tel quel par Krita (*Import Python Plugin from File*, installation recommandée) ou installable
+  avec `Install.bat`. `wheel_files` (`tools/_common.py`) en retire ce que le plugin ne charge jamais.
 - `Install.bat` / `Uninstall.bat` : lancent `install.ps1` (à garder en ASCII ; messages anglais/français via `T`). En clone
   git, il lie le dossier du plugin (jonction) ; depuis le zip, il le copie avec le marqueur `.installed_by_object_select`.
 
 ## Déroulé
 `_run` → `_work_area` (sélection + 15 % de marge, dans le document) → `_read_image` (projection en sRGB 8 bits, posée sur du
-gris) → `segmentation.grabcut` ou `MobileSam.segment` → `doc.setSelection`. L'IA ne reçoit que le rectangle qui entoure la
+gris ; si l'utilisateur a choisi le calque actif, `_projection` masque les autres dans une copie du document) → `segmentation.grabcut` ou `MobileSam.segment` → `doc.setSelection`, ou
+masque de transparence sur le calque actif. L'IA ne reçoit que le rectangle qui entoure la
 sélection ; GrabCut utilise sa forme exacte et ne sélectionne rien en dehors.
 
 ## Outils de dev (n'importe quel Python 3.8+, sans paquet à installer)
@@ -27,7 +32,8 @@ sélection ; GrabCut utilise sa forme exacte et ne sélectionne rien en dehors.
 - `python tools/segment_image.py image.png --box G H D B [--out x.png]` : aperçu des deux méthodes sur une image, pour
   étudier un mauvais résultat.
 - `python tools/doctor.py [--logs 30]` : Krita, plugin installé, dépendances, activation, log.
-- `python tools/make_release.py <version>` : zip dans `dist/`.
+- `python tools/make_release.py <version>` : zip dans `dist/`. Ensuite, `run_tests.py --zip dist/krita-object-select.zip`
+  l'importe avec l'importeur de Krita et teste cette copie.
 - `tools/krita_side/krita_entry.py` est la partie exécutée dans Krita par `run_in_krita` (`tools/_common.py`).
 
 ## Agents
@@ -35,7 +41,7 @@ sélection ; GrabCut utilise sa forme exacte et ne sélectionne rien en dehors.
 - `object-select-reviewer` : relire une modification et lancer les tests.
 
 ## Règles
-- Ne pas renommer les actions `object_select_ai` et `object_select_grabcut` : les raccourcis des utilisateurs en dépendent.
+- Ne pas renommer les actions `object_select_ai`, `object_select_mask` et `object_select_grabcut` : les raccourcis des utilisateurs en dépendent.
 - Les librairies s'importent à la première utilisation, jamais au démarrage de Krita.
 - En cas d'échec, la sélection de l'utilisateur reste intacte.
 - Interface : `tr("English")` + français dans `texts.py` (un test le vérifie). Erreurs prévisibles = `UserError`, avec un
@@ -45,7 +51,7 @@ sélection ; GrabCut utilise sa forme exacte et ne sélectionne rien en dehors.
 - Nouvelle dépendance ou nouvelle version : `vendor.json` et THIRD_PARTY.md, puis `setup_dev.py` et `run_tests.py`.
 - Tout changement visible par l'utilisateur ajoute une ligne à CHANGELOG.md (section « Unreleased »).
 - Release : renommer « Unreleased » en numéro de version dans CHANGELOG.md, `run_tests.py`, checklist de docs/TESTING.md,
-  `make_release.py <version>`, puis `gh release create v<version> dist/krita-object-select.zip`. Garder ce nom de zip : les
+  `make_release.py <version>`, `run_tests.py --zip`, puis `gh release create v<version> dist/krita-object-select.zip`. Garder ce nom de zip : les
   README pointent vers `releases/latest/download/krita-object-select.zip`.
 - Ne rien publier (git push, release) sans le feu vert explicite de l'utilisateur.
 - Ne pas lancer `Install.bat` ni fermer Krita sans demander : l'utilisateur travaille dedans.

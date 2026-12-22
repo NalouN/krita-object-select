@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+- New action: *Object Select: Add Mask (AI)* masks the current layer in one step.
+- New *Object Select* panel with a button for each action, and icons for toolbars.
+- Choose what the plugin looks at: all layers, the current layer, or the current layer and those below.
+- Default shortcuts: Ctrl+Shift+O for the selection, Ctrl+Shift+M for the mask.
+- Krita can import the zip by itself: no need to extract it or to run `Install.bat`.
+- Smaller download.
+- Fixed: the AI version could also select specks far from the object.
+
 ## 1.0.0
 
 First public version.

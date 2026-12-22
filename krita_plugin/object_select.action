@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ActionCollection version="2" name="Scripts">
+  <Actions category="Scripts">
+    <text>Object Select</text>
+
+    <Action name="object_select_ai">
+      <icon>import-as-selectionMask</icon>
+      <text>Object Select (AI)</text>
+      <whatsThis></whatsThis>
+      <toolTip>Fit the selection to the object.</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Ctrl+Shift+O</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+
+    <Action name="object_select_mask">
+      <icon>transparencyMask</icon>
+      <text>Object Select: Add Mask (AI)</text>
+      <whatsThis></whatsThis>
+      <toolTip>Mask the current layer with the object inside the selection.</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Ctrl+Shift+M</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+
+    <Action name="object_select_grabcut">
+      <icon>tool_similar_selection</icon>
+      <text>Object Select (GrabCut)</text>
+      <whatsThis></whatsThis>
+      <toolTip>Fit the selection to the object, by colour.</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+  </Actions>
+</ActionCollection>

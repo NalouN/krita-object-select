@@ -9,42 +9,56 @@
 
 **Trace une sélection grossière autour d'un objet, et obtiens une sélection propre.**
 
-Object Select est un plugin Krita gratuit et open source, proche de l'outil Sélection d'objet de Photoshop. Le résultat
-est une sélection Krita normale : tu peux en faire un masque, détourer l'objet ou peindre à l'intérieur.
+Object Select est un plugin Krita gratuit et open source, proche de l'outil Sélection d'objet de Photoshop. Tu obtiens une
+sélection Krita normale, ou directement un masque sur le calque.
 
+- **Un clic ou un raccourci.** Un petit panneau, ou Ctrl+Maj+O pour une sélection propre et Ctrl+Maj+M pour un masque.
 - **Deux méthodes.** Un petit modèle d'IA qui reconnaît les objets, et GrabCut, qui les sépare par la couleur.
 - **Tout se passe sur ton ordinateur.** Pas de compte, rien n'est envoyé en ligne, pas besoin de carte graphique.
-- **Travaille sur ce que tu vois.** L'objet peut être réparti sur plusieurs calques.
+- **Travaille sur les calques que tu choisis.** Toute l'image, le calque actif, ou le calque actif et ceux du dessous.
 
 ## Installation
 
 Il faut Windows 10/11 et Krita **5.3** (testé avec la 5.3.1).
 
 1. **[Télécharge krita-object-select.zip](https://github.com/NalouN/krita-object-select/releases/latest/download/krita-object-select.zip)**
-   (environ 115 Mo, modèle d'IA compris) et décompresse-le (clic droit > *Extraire tout*).
-2. Ferme Krita.
-3. Double-clique sur **`Install.bat`**.
+   (environ 91 Mo, modèle d'IA compris). Ne le décompresse pas.
+2. Dans Krita : **Outils > Scripts > Importer un module externe Python à partir du fichier...**, puis choisis le zip.
+3. Réponds **Oui** pour activer le plugin, puis redémarre Krita.
 
-Tu peux ensuite supprimer le dossier décompressé.
-
-- **Windows affiche un avertissement bleu ?** Le fichier n'est pas signé. Clique sur *Informations complémentaires >
-  Exécuter quand même*. Le script est lisible : [install.ps1](install.ps1).
-- **Mise à jour :** télécharge la dernière version et relance `Install.bat`.
-- **Désinstallation :** double-clique sur `Uninstall.bat`.
+- **Mise à jour :** redémarre Krita, puis importe le nouveau zip avant d'utiliser le plugin.
+- **Désinstallation :** décompresse le zip, ferme Krita et double-clique sur `Uninstall.bat`. Pour seulement le désactiver,
+  décoche *Object Select* dans *Paramètres > Configuration de Krita > Gestionnaire de modules Python*.
+- **L'import ne marche pas ?** Décompresse le zip, ferme Krita et double-clique sur `Install.bat`. Si Windows affiche un
+  avertissement bleu, c'est que le fichier n'est pas signé : clique sur *Informations complémentaires > Exécuter quand
+  même*. Le script est lisible : [install.ps1](install.ps1).
 
 ## Utilisation
 
 1. Trace une sélection autour de l'objet, au rectangle ou au lasso. Elle doit contenir l'objet en entier.
-2. Lance **Outils > Scripts > Object Select (IA)**.
-3. La sélection épouse maintenant l'objet.
+2. Clique sur un bouton du panneau **Object Select**, ou utilise son raccourci :
 
-**Pour faire un masque :** clic droit sur le calque, puis ajoute un masque de transparence. Krita le crée à partir de la
-sélection.
+| Bouton | Raccourci | Résultat |
+|---|---|---|
+| **Sélection** | Ctrl+Maj+O | La sélection épouse l'objet |
+| **Masque** | Ctrl+Maj+M | Le calque actif reçoit un masque qui ne montre que l'objet |
+| **GrabCut** | aucun | La sélection épouse l'objet, par la couleur |
 
-**Pour aller plus vite :** donne-lui un raccourci dans *Configuration > Configurer Krita > Raccourcis clavier* (cherche
-« Object Select »).
+Le masque n'efface rien : peins dessus pour le corriger, ou supprime-le pour retrouver tout le calque. Si l'objet est réparti
+sur plusieurs calques, mets-les dans un groupe et clique d'abord sur le groupe.
 
-### Quelle version choisir ?
+La liste sous les boutons choisit **les calques utilisés pour trouver l'objet** :
+
+- **Tous les calques :** l'image telle que tu la vois.
+- **Calque actif :** seulement ce calque (ou ce groupe), même si d'autres le cachent.
+- **Calque actif et dessous :** ignore tout ce qui est au-dessus, comme un line art ou des effets.
+
+Le panneau est caché ? Coche-le dans *Paramètres > Panneaux > Object Select*. Les mêmes actions sont dans *Outils >
+Scripts*, et tu peux les ajouter à une barre d'outils avec *Paramètres > Configurer les barres d'outils*.
+
+Pour changer les raccourcis : *Paramètres > Configuration de Krita > Raccourcis clavier*, puis cherche « Object Select ».
+
+### IA ou GrabCut ?
 
 | | Idéal pour | Ce qu'elle fait de ta sélection |
 |---|---|---|
@@ -66,9 +80,11 @@ Si l'une donne un mauvais résultat, annule et essaie l'autre.
 | *Trace d'abord une sélection...* | Trace une sélection sur l'image avant de lancer le plugin. |
 | *Aucun objet trouvé...* | Trace la sélection plus près de l'objet, ou essaie l'autre version. |
 | *GrabCut a besoin de voir du fond...* | La sélection couvre toute l'image. Réduis-la, ou utilise la version IA. |
-| *Une librairie manque...* ou *Le modèle IA est absent...* | Ferme Krita et relance `Install.bat`. |
-| *Cette version de Krita n'est pas prise en charge...* (installeur) | Installe Krita 5.3. |
-| Les entrées du menu sont absentes | Coche *Object Select* dans le gestionnaire de modules Python (*Configuration > Configurer Krita*), puis redémarre Krita. |
+| *Clique d'abord sur un calque...* | Clique sur le calque à utiliser dans le panneau Calques, puis recommence. |
+| *Une librairie manque...* ou *Le modèle IA est absent...* | Redémarre Krita et importe de nouveau le zip. |
+| *Cette version de Krita n'est pas prise en charge...* (`Install.bat`) | Installe Krita 5.3. |
+| Les entrées du menu sont absentes | Coche *Object Select* dans *Paramètres > Configuration de Krita > Gestionnaire de modules Python*, puis redémarre Krita. |
+| Un raccourci ne fait rien | Redéfinis-le dans *Paramètres > Configuration de Krita > Raccourcis clavier* : un autre plugin l'utilise peut-être. |
 
 Pour le reste, ouvre une [issue](https://github.com/NalouN/krita-object-select/issues), en français ou en anglais.
 

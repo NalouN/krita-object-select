@@ -20,7 +20,7 @@ def main():
     for path in files:
         if path.endswith(".whl"):
             with zipfile.ZipFile(path) as wheel:
-                wheel.extractall(c.LIBS)
+                wheel.extractall(c.LIBS, c.wheel_files(wheel))
         else:
             shutil.copy(path, c.MODELS)
     print("Ready. Next: python tools/run_tests.py")

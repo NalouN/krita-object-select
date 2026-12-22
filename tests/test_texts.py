@@ -10,7 +10,7 @@ PLUGIN = os.path.dirname(texts.__file__)
 
 
 def used_texts():
-    for name in ("extension.py", "segmentation.py"):
+    for name in ("extension.py", "docker.py"):
         with open(os.path.join(PLUGIN, name), encoding="utf-8") as f:
             for node in ast.walk(ast.parse(f.read())):
                 if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "tr":
@@ -19,8 +19,8 @@ def used_texts():
 
 class TextsTest(unittest.TestCase):
     def test_translations(self):
-        # "Object Select (GrabCut)" is the same in both languages.
-        self.assertEqual(set(used_texts()) - {"Object Select (GrabCut)"}, set(texts.FRENCH))
+        same_in_french = {"Object Select", "Object Select (GrabCut)", "GrabCut"}
+        self.assertEqual(set(used_texts()) - same_in_french, set(texts.FRENCH))
 
     def test_placeholders(self):
         for english, french in texts.FRENCH.items():
