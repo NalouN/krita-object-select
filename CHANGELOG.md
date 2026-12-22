@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.1
 
 - When the AI cannot start because Microsoft Visual C++ is missing or too old, the message says so, with a link to install it.
 - `Install.bat` refuses Krita 6, which is not supported yet, instead of installing a plugin that cannot start.
