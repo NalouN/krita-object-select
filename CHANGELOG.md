@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- When the AI cannot start because Microsoft Visual C++ is missing or too old, the message says so, with a link to install it.
+- `Install.bat` refuses Krita 6, which is not supported yet, instead of installing a plugin that cannot start.
+- The usage data that ONNX Runtime (the library that runs the AI) can send to Microsoft through Windows is turned off.
+
 ## 1.3.0
 
 - A small (!) in the panel tells you when a new version is out, and how to install it. To know this, the panel asks GitHub for

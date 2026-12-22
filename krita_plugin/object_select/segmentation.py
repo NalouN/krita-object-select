@@ -53,6 +53,8 @@ class MobileSam:
     def __init__(self, models_dir):
         import onnxruntime  # only needed by the AI version
 
+        onnxruntime.disable_telemetry_events()  # on by default in Microsoft's Windows builds
+
         def load(name):
             return onnxruntime.InferenceSession(os.path.join(models_dir, name), providers=["CPUExecutionProvider"])
 

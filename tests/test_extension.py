@@ -213,6 +213,18 @@ class ExtensionTest(unittest.TestCase):
         self.assertIn("needs some background", self.refine(doc, self.plugin._select_grabcut))
         self.assertTrue(self.selected(doc).all())
 
+    def test_missing_visual_cpp(self):
+        doc, _ = self.document()
+        self.select(doc, 160, 80, 280, 280)
+        before = self.selected(doc)
+        for error, expected in (
+                (ImportError("DLL load failed while importing onnxruntime_pybind11_state"), extension.VISUAL_CPP),
+                (ModuleNotFoundError("No module named 'onnxruntime'"), "Install the plugin again")):
+            plugin = extension.ObjectSelectExtension(Krita.instance())
+            with mock.patch("object_select.segmentation.MobileSam", side_effect=error):
+                self.assertIn(expected, self.refine(doc, plugin._select_ai))
+            self.assertTrue((self.selected(doc) == before).all())
+
     def test_missing_model(self):
         doc, _ = self.document()
         self.select(doc, 160, 80, 280, 280)

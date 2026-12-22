@@ -44,7 +44,7 @@ function Wait-KritaClosed {
     }
 }
 
-function Find-KritaDir {
+function Find-KritaDirs {
     $paths = @("$env:ProgramFiles\Krita (x64)\bin\krita.exe", "$env:LOCALAPPDATA\Programs\Krita (x64)\bin\krita.exe")
     $shell = New-Object -ComObject WScript.Shell
     foreach ($menu in 'CommonPrograms', 'Programs') {
@@ -63,17 +63,29 @@ function Find-KritaDir {
         }
         $paths += $libraries | ForEach-Object { "$_\steamapps\common\Krita\krita\bin\krita.exe" }
     }
-    $found = $paths | Where-Object { $_ -match 'krita\.exe$' -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
-    if ($found) { Split-Path $found }
+    $paths | Where-Object { $_ -match 'krita\.exe$' -and (Test-Path -LiteralPath $_) } | Split-Path | Select-Object -Unique
 }
 
-function Test-KritaPython($kritaDir, $expected) {
+function Get-KritaProblem($kritaDir, $expected) {
+    # Why the plugin cannot work in this Krita, or nothing. Krita 6 has the same Python as 5.3, but PyQt6 instead of PyQt5.
+    $version = (Get-Item -LiteralPath (Join-Path $kritaDir 'krita.exe')).VersionInfo
+    if ($version.FileMajorPart -ge 6) { return "Krita $($version.FileMajorPart).$($version.FileMinorPart)" }
     # The libraries only load in the Python version they were built for: python313.dll -> cp313.
     $dll = Get-ChildItem -LiteralPath $kritaDir -Filter 'python3*.dll' |
         Where-Object { $_.BaseName -match '^python3\d+$' } | Select-Object -First 1
-    if ($dll -and ($dll.BaseName -replace 'python', 'cp') -ne $expected) {
-        throw (T "This version of Krita is not supported ($($dll.BaseName)). Object Select needs Krita 5.3." `
-            "Cette version de Krita n'est pas prise en charge ($($dll.BaseName)). Object Select demande Krita 5.3.")
+    if ($dll -and ($dll.BaseName -replace 'python', 'cp') -ne $expected) { return $dll.BaseName }
+}
+
+function Test-KritaVersion($kritaDirs, $expected) {
+    # Several versions can be installed: one that works is enough.
+    $problems = @(foreach ($dir in $kritaDirs) {
+        $problem = Get-KritaProblem $dir $expected
+        if (-not $problem) { return }
+        $problem
+    })
+    if ($problems) {
+        throw (T "This version of Krita is not supported ($($problems[0])). Object Select needs Krita 5.3." `
+            "Cette version de Krita n'est pas prise en charge ($($problems[0])). Object Select demande Krita 5.3.")
     }
 }
 
@@ -153,8 +165,8 @@ function Invoke-Install {
             'Fichiers manquants. Decompresse tout le zip (clic droit > Extraire tout), puis relance Install.bat.')
     }
     $vendor = Get-Content -LiteralPath $vendor -Raw | ConvertFrom-Json
-    $kritaDir = Find-KritaDir
-    if ($kritaDir) { Test-KritaPython $kritaDir $vendor.python }
+    $kritaDirs = @(Find-KritaDirs)
+    Test-KritaVersion $kritaDirs $vendor.python
     Wait-KritaClosed
     # Included in the release zip, missing in a new git clone. The last file tells whether they are complete.
     if (-not (Test-Path -LiteralPath (Join-Path $source "models\$($vendor.files[-1].name)"))) {
@@ -176,7 +188,7 @@ function Invoke-Install {
     Copy-Item -LiteralPath (Join-Path $root 'krita_plugin\object_select.action') $actionDest -Force
     Set-KritaPlugin $true
     Write-Ok (T 'Plugin installed and enabled' 'Plugin installe et active')
-    if (-not $kritaDir) { Write-Note (T 'Krita not found in its usual location. The plugin was installed anyway.' `
+    if (-not $kritaDirs) { Write-Note (T 'Krita not found in its usual location. The plugin was installed anyway.' `
         'Krita introuvable a son emplacement habituel. Le plugin est installe quand meme.') }
 
     Write-Host ''

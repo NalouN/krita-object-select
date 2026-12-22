@@ -8,7 +8,7 @@ from PyQt5.QtCore import QByteArray, Qt
 from PyQt5.QtGui import QColor, QImage, QPainter
 from PyQt5.QtWidgets import QApplication, QMessageBox
 
-from .texts import tr
+from .texts import as_html, tr
 
 HERE = os.path.dirname(__file__)
 LIBS_DIR = os.path.join(HERE, "libs")      # filled by install.ps1
@@ -16,6 +16,9 @@ MODELS_DIR = os.path.join(HERE, "models")  # filled by install.ps1
 
 MARGIN = 0.15  # background kept around the selection, relative to its largest side
 MIN_SIZE = 4   # smallest usable selection, in pixels
+
+# Needed by ONNX Runtime. Neither Windows nor Krita includes all of it.
+VISUAL_CPP = "https://aka.ms/vs/17/release/vc_redist.x64.exe"
 
 
 # The two ways to find the object. Each one has its ``_select_...`` method below.
@@ -75,7 +78,7 @@ class ObjectSelectExtension(Extension):
     def _run_from_menu(self, method, to_mask):
         message = self.run(method, to_mask)
         if message:
-            QMessageBox.information(None, "Object Select", message)
+            QMessageBox.information(None, "Object Select", as_html(message))
 
     def run(self, method, to_mask):
         """Runs AI or COLOURS on the current document. Returns the message to show if it could not."""
@@ -127,6 +130,10 @@ class ObjectSelectExtension(Extension):
             try:
                 self._sam = segmentation.MobileSam(MODELS_DIR)
             except ImportError as error:
+                if "DLL load failed" in str(error):  # numpy and OpenCV did load: the version of Python is right
+                    raise UserError(tr("The AI needs Microsoft Visual C++, which is missing or too old on this computer. "
+                                       "Install it (free), then restart Krita:\n{}\n\n"
+                                       "The colour method (GrabCut) works without it.").format(VISUAL_CPP))
                 raise _library_error(error)
         x, y, width, height = area
         selection = doc.selection()

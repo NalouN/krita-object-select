@@ -7,7 +7,7 @@ from PyQt5.QtWidgets import (QApplication, QButtonGroup, QComboBox, QFormLayout,
 
 from .extension import (ACTIONS, AI, ALL_LAYERS, COLOURS, CURRENT_AND_BELOW, CURRENT_LAYER, LAYERS_SETTING,
                         METHOD_SETTING, layers_setting, method_setting)
-from .texts import tr
+from .texts import as_html, tr
 from .updates import ADDRESS, RELEASE_PAGE, UpdateCheck
 
 ICON_SIZE = QSize(18, 18)
@@ -212,7 +212,8 @@ class ObjectSelectDocker(DockWidget):
         rows.addLayout(form)
 
         self.status = QLabel()
-        self.status.setTextFormat(Qt.PlainText)
+        self.status.setTextFormat(Qt.RichText)  # always through as_html
+        self.status.setOpenExternalLinks(True)
         self.status.setWordWrap(True)
         policy = self.status.sizePolicy()
         policy.setHorizontalPolicy(QSizePolicy.Ignored)  # a long path in a message must not widen the panel
@@ -232,14 +233,17 @@ class ObjectSelectDocker(DockWidget):
         self._update_check.start()
         super().showEvent(event)
 
+    def _show(self, message):
+        self.status.setText(as_html(message))
+
     def _show_hint(self):
-        self.status.setText(tr("Draw a rough selection around an object, then click a button."))
+        self._show(tr("Draw a rough selection around an object, then click a button."))
 
     def _run(self, to_mask):
-        self.status.setText(tr("Looking for the object..."))
+        self._show(tr("Looking for the object..."))
         self.status.repaint()  # now: Krita is busy until the end
         message = self._run_method(self.method.value(), to_mask)
-        self.status.setText(message or tr("Done. If the result is not right, undo and try the other method."))
+        self._show(message or tr("Done. If the result is not right, undo and try the other method."))
 
     def _tooltip(self, to_mask):
         text = (tr("Mask the current layer with the object inside the selection.") if to_mask

@@ -22,7 +22,7 @@ sélection Krita normale, ou directement un masque sur le calque.
 
 ## Installation
 
-Il faut Windows 10/11 et Krita **5.3** (testé avec la 5.3.1).
+Il faut Windows 10/11 et Krita **5.3** (testé avec la 5.3.1). Krita 6 n'est pas encore pris en charge.
 
 1. Dans Krita : **Outils > Scripts > Importer un module externe Python à partir d'Internet...**
 2. Colle cette adresse, puis clique sur **OK** :
@@ -89,7 +89,7 @@ Si l'une donne un mauvais résultat, annule et essaie l'autre.
 
 - Un seul objet à la fois.
 - Les détails fins comme les cheveux ou la fourrure ne sont pas détourés mèche par mèche.
-- Windows uniquement.
+- Windows uniquement, et pas encore dans Krita 6.
 
 ## En cas de problème
 
@@ -100,8 +100,9 @@ Si l'une donne un mauvais résultat, annule et essaie l'autre.
 | *La méthode par couleurs (GrabCut) a besoin de voir du fond...* | La sélection couvre toute l'image. Réduis-la, ou utilise l'IA. |
 | *Clique d'abord sur un calque...* | Clique sur le calque à utiliser dans le panneau Calques, puis recommence. |
 | *Une librairie manque...* ou *Le modèle IA est absent...* | Redémarre Krita et importe de nouveau le plugin. |
-| *Cette version de Krita n'est pas prise en charge...* (`Install.bat`) | Installe Krita 5.3. |
-| Les entrées du menu sont absentes | Coche *Object Select* dans *Paramètres > Configuration de Krita > Gestionnaire de modules Python*, puis redémarre Krita. |
+| *L'IA a besoin de Microsoft Visual C++...* | Installe [Microsoft Visual C++](https://aka.ms/vs/17/release/vc_redist.x64.exe) (gratuit), puis redémarre Krita. En attendant, choisis **Couleurs**. |
+| *Cette version de Krita n'est pas prise en charge...* (`Install.bat`) | Installe Krita 5.3. Krita 6 n'est pas encore pris en charge. |
+| Les entrées du menu sont absentes | Vérifie que tu as Krita 5.3, pas Krita 6. Coche *Object Select* dans *Paramètres > Configuration de Krita > Gestionnaire de modules Python*, puis redémarre Krita. |
 | Un raccourci ne fait rien | Redéfinis-le dans *Paramètres > Configuration de Krita > Raccourcis clavier* : un autre plugin l'utilise peut-être. |
 
 Pour le reste, ouvre une [issue](https://github.com/NalouN/krita-object-select/issues), en français ou en anglais.

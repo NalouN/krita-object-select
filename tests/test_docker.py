@@ -41,11 +41,14 @@ class DockerTest(unittest.TestCase):
         self.assertEqual(self.panel(saved=saved).method.value(), "grabcut")
 
     def test_status(self):
-        messages = ["No object found.", None]
+        messages = ["No object found.", "Install <it>: https://a.b/c.exe", None]
         panel = self.panel(lambda method, to_mask: messages.pop(0))
         hint = panel.status.text()
         panel.select_button.click()
         self.assertEqual(panel.status.text(), "No object found.")
+        panel.select_button.click()
+        self.assertIn('&lt;it&gt;: <a href="https://a.b/c.exe">', panel.status.text())
+        self.assertTrue(panel.status.openExternalLinks())
         panel.select_button.click()
         self.assertIn("Done.", panel.status.text())
         panel.canvasChanged(None)

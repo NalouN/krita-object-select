@@ -4,7 +4,9 @@ The code calls ``tr("English text")``; translations live in ``FRENCH`` and missi
 Set ``OBJECT_SELECT_LANG=en`` or ``fr`` to force a language.
 """
 import ctypes
+import html
 import os
+import re
 
 LANG_FRENCH = 0x0C  # Windows primary language id
 
@@ -99,6 +101,10 @@ FRENCH = {
         "Trace une sélection plus petite, ou utilise l'IA.",
     "A library is missing or does not match this version of Krita. Install the plugin again.\n\n{}":
         "Une librairie manque ou ne correspond pas à cette version de Krita. Réinstalle le plugin.\n\n{}",
+    "The AI needs Microsoft Visual C++, which is missing or too old on this computer. "
+    "Install it (free), then restart Krita:\n{}\n\nThe colour method (GrabCut) works without it.":
+        "L'IA a besoin de Microsoft Visual C++, absent ou trop ancien sur cet ordinateur. "
+        "Installe-le (gratuit), puis redémarre Krita :\n{}\n\nLa méthode par couleurs (GrabCut) marche sans.",
     "The AI model is missing: {}\nInstall the plugin again.":
         "Le modèle IA est absent : {}\nRéinstalle le plugin.",
     "Object Select failed: {}":
@@ -110,3 +116,9 @@ _FRENCH_UI = _is_french()
 
 def tr(text):
     return FRENCH.get(text, text) if _FRENCH_UI else text
+
+
+def as_html(message):
+    """A message for a Qt widget, with web addresses that can be clicked."""
+    message = html.escape(message, quote=False).replace("\n", "<br>")
+    return re.sub(r"https://[^\s<]+", r'<a href="\g<0>">\g<0></a>', message)

@@ -1,6 +1,7 @@
 """Both methods on simple drawn images. Run with: python tools/run_tests.py"""
 import os
 import unittest
+from unittest import mock
 
 import cv2
 import numpy as np
@@ -73,6 +74,11 @@ class MobileSamTest(unittest.TestCase):
                 mask = self.sam.segment(image, box)
                 self.assertEqual((mask.shape, mask.dtype), (truth.shape, np.uint8))
                 self.assertGreater(overlap(mask, truth), 0.95)
+
+    def test_no_telemetry(self):
+        with mock.patch("onnxruntime.disable_telemetry_events") as disable, mock.patch("onnxruntime.InferenceSession"):
+            segmentation.MobileSam(MODELS)
+        disable.assert_called_once_with()
 
     def test_tall_image(self):
         image, truth, _, box = scene()

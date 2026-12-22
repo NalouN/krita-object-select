@@ -22,7 +22,7 @@ selection, or mask the layer directly.
 
 ## Install
 
-You need Windows 10/11 and Krita **5.3** (tested with 5.3.1).
+You need Windows 10/11 and Krita **5.3** (tested with 5.3.1). Krita 6 is not supported yet.
 
 1. In Krita: **Tools > Scripts > Import Python Plugin from Web...**
 2. Paste this address, then click **OK**:
@@ -86,7 +86,7 @@ If one gives a poor result, undo and try the other.
 
 - One object at a time.
 - Fine details such as hair or fur are not cut out strand by strand.
-- Windows only.
+- Windows only, and not in Krita 6 yet.
 
 ## If something goes wrong
 
@@ -97,8 +97,9 @@ If one gives a poor result, undo and try the other.
 | *The colour method (GrabCut) needs some background...* | The selection covers the whole image. Make it smaller, or use the AI. |
 | *First click a layer...* | Click the layer to use in the Layers panel, then try again. |
 | *A library is missing...* or *The AI model is missing...* | Restart Krita and import the plugin again. |
-| *This version of Krita is not supported...* (`Install.bat`) | Install Krita 5.3. |
-| The menu entries are missing | Tick *Object Select* in *Settings > Configure Krita > Python Plugin Manager*, then restart Krita. |
+| *The AI needs Microsoft Visual C++...* | Install [Microsoft Visual C++](https://aka.ms/vs/17/release/vc_redist.x64.exe) (free), then restart Krita. Until then, choose **Colours**. |
+| *This version of Krita is not supported...* (`Install.bat`) | Install Krita 5.3. Krita 6 is not supported yet. |
+| The menu entries are missing | Check that you have Krita 5.3, not Krita 6. Tick *Object Select* in *Settings > Configure Krita > Python Plugin Manager*, then restart Krita. |
 | A shortcut does nothing | Set it again in *Settings > Configure Krita > Keyboard Shortcuts*: another plugin may use it. |
 
 For anything else, open an [issue](https://github.com/NalouN/krita-object-select/issues) in English or French.
