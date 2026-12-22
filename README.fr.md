@@ -38,6 +38,8 @@ Il faut Windows 10/11 et Krita **5.3** (testé avec la 5.3.1).
 1. Trace une sélection autour de l'objet, au rectangle ou au lasso. Elle doit contenir l'objet en entier.
 2. Clique sur un bouton du panneau **Object Select**, ou utilise son raccourci :
 
+<img src="docs/images/panel.fr.png" width="348" alt="Le panneau Object Select dans Krita : boutons Sélection, Masque et GrabCut, et la liste des calques à utiliser">
+
 | Bouton | Raccourci | Résultat |
 |---|---|---|
 | **Sélection** | Ctrl+Maj+O | La sélection épouse l'objet |

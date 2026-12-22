@@ -37,6 +37,8 @@ You need Windows 10/11 and Krita **5.3** (tested with 5.3.1).
 1. Draw a selection around the object, with the rectangle or the lasso. It should contain the whole object.
 2. Click a button in the **Object Select** panel, or press its shortcut:
 
+<img src="docs/images/panel.png" width="348" alt="The Object Select panel in Krita: Selection, Mask and GrabCut buttons, and the list of layers to use">
+
 | Button | Shortcut | Result |
 |---|---|---|
 | **Selection** | Ctrl+Shift+O | The selection fits the object |

@@ -85,7 +85,8 @@ def run_in_krita(task, timeout=120, **options):
     with tempfile.TemporaryDirectory() as folder:
         output = os.path.join(folder, "output.txt")
         entry_dir = os.path.join(ROOT, "tools", "krita_side")
-        env = dict(os.environ, PYTHONPATH=entry_dir, PYTHONDONTWRITEBYTECODE="1", OBJECT_SELECT_LANG="en",
+        env = dict(os.environ, PYTHONPATH=entry_dir, PYTHONDONTWRITEBYTECODE="1",
+                   OBJECT_SELECT_LANG=options.get("lang", "en"),
                    OBJECT_SELECT_TASK=json.dumps(dict(options, task=task, output=output, folder=folder)))
         try:
             process = subprocess.run([os.path.join(krita_dir, "kritarunner.com"), "-s", "krita_entry"], cwd=entry_dir,

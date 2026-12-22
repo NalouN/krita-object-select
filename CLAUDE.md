@@ -31,6 +31,8 @@ sélection ; GrabCut utilise sa forme exacte et ne sélectionne rien en dehors.
   aussi quand Krita est ouvert, et utilise le code du dépôt, pas la version installée.
 - `python tools/segment_image.py image.png --box G H D B [--out x.png]` : aperçu des deux méthodes sur une image, pour
   étudier un mauvais résultat.
+- `python tools/render_panel.py` : redessine l'image du panneau des README (`docs/images/panel*.png`). À relancer après un
+  changement du panneau.
 - `python tools/doctor.py [--logs 30]` : Krita, plugin installé, dépendances, activation, log.
 - `python tools/make_release.py <version>` : zip dans `dist/`. Ensuite, `run_tests.py --zip dist/krita-object-select.zip`
   l'importe avec l'importeur de Krita et teste cette copie.

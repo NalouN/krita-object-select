@@ -64,6 +64,11 @@ def segment(options):
     return True
 
 
+def draw_panel(options):
+    import panel_image
+    return panel_image.draw(options)
+
+
 def import_release(options):
     """Installs a release zip into a temporary folder with Krita's importer, and returns the plugins folder."""
     from plugin_importer.plugin_importer import PluginImporter
@@ -87,7 +92,7 @@ def __main__(_args=None):
                 del sys.modules[name]
             plugins = import_release(options) if options.get("zip") else os.path.join(ROOT, "krita_plugin")
             sys.path[:0] = [plugins, os.path.join(plugins, "object_select", "libs")]
-            success = {"tests": run_tests, "segment": segment}[options["task"]](options)
+            success = {"tests": run_tests, "segment": segment, "panel": draw_panel}[options["task"]](options)
         except Exception:
             traceback.print_exc()
         print("\nSUCCESS" if success else "\nFAILURE")
