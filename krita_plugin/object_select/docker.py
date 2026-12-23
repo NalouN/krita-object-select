@@ -28,6 +28,11 @@ QPushButton:hover { background: #f5b95c; }
 """
 
 
+def _find_action(method, to_mask):
+    """The menu action that does the same as a button, or None (there is no mask by colour in the menu)."""
+    return next((item for item in ACTIONS if (item.method, item.to_mask) == (method, to_mask)), None)
+
+
 class PanelButton(QPushButton):
     def __init__(self, text):
         super().__init__(text)
@@ -194,8 +199,8 @@ class ObjectSelectDocker(DockWidget):
         rows.setContentsMargins(8, 8, 8, 8)
         rows.setSpacing(6)
 
-        self.select_button = MainButton(tr("Select the object"), "import-as-selectionMask")
-        self.mask_button = RunButton(tr("Create a mask"), "transparencyMask")
+        self.select_button = MainButton(tr("Select the object"), _find_action(AI, False).icon)
+        self.mask_button = RunButton(tr("Create a mask"), _find_action(AI, True).icon)
         for button, to_mask in ((self.select_button, False), (self.mask_button, True)):
             button.clicked.connect(lambda _checked=False, to_mask=to_mask: self._run(to_mask))
             button.installEventFilter(self)
@@ -249,15 +254,14 @@ class ObjectSelectDocker(DockWidget):
         self._show(message or tr("Done. If the result is not right, undo and try the other method."))
 
     def _tooltip(self, to_mask):
-        text = (tr("Mask the current layer with the object inside the selection.") if to_mask
-                else tr("Fit the selection to the object."))
-        for item in ACTIONS:
-            if (item.method, item.to_mask) == (self.method.value(), to_mask):
-                # Looked up each time: Krita creates its panels before the actions, and the user can change the shortcut.
-                action = Krita.instance().action(item.name)
-                shortcut = action.shortcut().toString(QKeySequence.NativeText) if action is not None else ""
-                if shortcut:
-                    return "{} ({})".format(text, shortcut)
+        text = _find_action(AI, to_mask).tooltip  # the same for both methods
+        item = _find_action(self.method.value(), to_mask)
+        if item is not None:
+            # Looked up each time: Krita creates its panels before the actions, and the user can change the shortcut.
+            action = Krita.instance().action(item.name)
+            shortcut = action.shortcut().toString(QKeySequence.NativeText) if action is not None else ""
+            if shortcut:
+                return "{} ({})".format(text, shortcut)
         return text
 
     def eventFilter(self, watched, event):

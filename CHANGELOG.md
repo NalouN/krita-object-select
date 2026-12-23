@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: with the colour method (GrabCut), the result could go a few pixels outside your selection, mostly on large images.
+
 ## 1.3.3
 
 - Fixed: the outline of the new selection was not drawn on the image after *Select the object*.

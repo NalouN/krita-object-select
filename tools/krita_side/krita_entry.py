@@ -21,6 +21,7 @@ def segment(options):
     import cv2
     import numpy as np
     from object_select import segmentation
+    from object_select.extension import add_margin
 
     # imdecode and tofile: cv2.imread and imwrite do not support accents in Windows paths.
     image = cv2.imdecode(np.fromfile(options["image"], np.uint8), cv2.IMREAD_COLOR)
@@ -32,11 +33,8 @@ def segment(options):
     if right - left < 4 or bottom - top < 4:
         raise ValueError("The box is empty or outside the image ({} x {}).".format(w, h))
 
-    # Same margin as the plugin.
-    from object_select.extension import MARGIN
-    margin = int(max(right - left, bottom - top) * MARGIN) + 2
-    x0, y0, x1, y1 = max(0, left - margin), max(0, top - margin), min(w, right + margin), min(h, bottom + margin)
-    crop = np.ascontiguousarray(image[y0:y1, x0:x1])
+    x0, y0, width, height = add_margin(left, top, right - left, bottom - top, w, h)
+    crop = np.ascontiguousarray(image[y0:y0 + height, x0:x0 + width])
     box = (left - x0, top - y0, right - x0, bottom - y0)
     rough = np.zeros(crop.shape[:2], np.uint8)
     rough[box[1]:box[3], box[0]:box[2]] = 255

@@ -28,6 +28,7 @@ class NoBackground(Exception):
 def grabcut(bgr, selection):
     """Separates the object from the background by colour. ``selection`` is the rough mask (0..255)."""
     h, w = selection.shape
+    outside = selection == 0
     scale = min(1.0, GRABCUT_MAX_SIDE / max(w, h))
     if scale < 1.0:
         size = (max(1, int(w * scale)), max(1, int(h * scale)))
@@ -44,7 +45,9 @@ def grabcut(bgr, selection):
     background, foreground = np.zeros((1, 65), np.float64), np.zeros((1, 65), np.float64)
     cv2.grabCut(bgr, labels, None, background, foreground, GRABCUT_ITERATIONS, cv2.GC_INIT_WITH_MASK)
     found = (labels == cv2.GC_FGD) | (labels == cv2.GC_PR_FGD)
-    return _finish(_largest_part(found), w, h)
+    mask = _finish(_largest_part(found), w, h)
+    mask[outside] = 0  # enlarging and softening the edge can go a few pixels too far
+    return mask
 
 
 class MobileSam:

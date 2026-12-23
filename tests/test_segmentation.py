@@ -51,6 +51,15 @@ class GrabCutTest(unittest.TestCase):
         cv2.circle(image, (90, 50), 5, (40, 50, 210), -1)
         self.assertEqual(segmentation.grabcut(image, rough)[50, 90], 0)
 
+    def test_nothing_outside_the_selection(self):
+        for factor in (1, 11):  # 11: reduced a lot, then enlarged
+            with self.subTest(factor=factor):
+                image, _, rough, _ = scene(factor)
+                rough[:, 195 * factor + 2:] = 0  # cuts the side of the disc
+                mask = segmentation.grabcut(image, rough)
+                self.assertGreater((mask > 127).sum(), 0)
+                self.assertFalse(mask[rough == 0].any())
+
     def test_selection_without_background(self):
         image, _, rough, _ = scene()
         with self.assertRaises(segmentation.NoBackground):

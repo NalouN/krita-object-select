@@ -11,8 +11,8 @@ from PyQt5.QtWidgets import QApplication, QMessageBox
 from .texts import as_html, tr
 
 HERE = os.path.dirname(__file__)
-LIBS_DIR = os.path.join(HERE, "libs")      # filled by install.ps1
-MODELS_DIR = os.path.join(HERE, "models")  # filled by install.ps1
+LIBS_DIR = os.path.join(HERE, "libs")      # both are in the release zip, or filled by
+MODELS_DIR = os.path.join(HERE, "models")  # tools/setup_dev.py or install.ps1 in a git clone
 
 MARGIN = 0.15  # background kept around the selection, relative to its largest side
 MIN_SIZE = 4   # smallest usable selection, in pixels
@@ -158,6 +158,15 @@ def _library_error(error):
                         "Install the plugin again.\n\n{}").format(error))
 
 
+def add_margin(x, y, width, height, image_width, image_height):
+    """(x, y, width, height) of a rectangle plus some background around it, inside the image."""
+    margin = int(max(width, height) * MARGIN) + 2
+    left, top = max(0, x - margin), max(0, y - margin)
+    return (left, top,
+            min(image_width, x + width + margin) - left,
+            min(image_height, y + height + margin) - top)
+
+
 def _work_area(doc):
     """(x, y, width, height) of the selection plus a margin, inside the document."""
     if doc is None:
@@ -168,11 +177,7 @@ def _work_area(doc):
         visible_width = min(doc.width(), x + width) - max(0, x)
         visible_height = min(doc.height(), y + height) - max(0, y)
         if visible_width >= MIN_SIZE and visible_height >= MIN_SIZE:
-            margin = int(max(width, height) * MARGIN) + 2
-            left, top = max(0, x - margin), max(0, y - margin)
-            return (left, top,
-                    min(doc.width(), x + width + margin) - left,
-                    min(doc.height(), y + height + margin) - top)
+            return add_margin(x, y, width, height, doc.width(), doc.height())
     raise UserError(tr("First draw a selection (rectangle or lasso) around the object."))
 
 
