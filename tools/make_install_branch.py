@@ -4,7 +4,7 @@
     python tools/make_install_branch.py
 
 Given the address of a GitHub project, Krita downloads its branch "master" (the code is in "main"). This branch has a single
-commit, replaced each time, so old versions do not pile up. It is not published: see the release steps in CLAUDE.md.
+commit, replaced each time, so old versions do not pile up. This script does not publish it.
 """
 import os
 import subprocess
