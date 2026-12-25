@@ -94,7 +94,7 @@ class ObjectSelectExtension(Extension):
             doc = Krita.instance().activeDocument()
             area = _work_area(doc)
             layer = _current_layer(doc) if to_mask else None
-            segmentation = _load_segmentation()
+            segmentation = load_segmentation()
             try:
                 mask = method(segmentation, doc, area)
             except segmentation.ObjectNotFound:
@@ -102,7 +102,7 @@ class ObjectSelectExtension(Extension):
             except segmentation.NoBackground:
                 raise UserError(tr("The colour method (GrabCut) needs some background around the object. "
                                    "Draw a smaller selection, or use the AI."))
-            selection = _new_selection(doc, mask, area)
+            selection = new_selection(doc, mask, area)
             if to_mask:
                 transparency_mask = doc.createTransparencyMask(tr("Object Mask"))
                 transparency_mask.setSelection(selection)
@@ -119,7 +119,7 @@ class ObjectSelectExtension(Extension):
         return None
 
     def _select_grabcut(self, segmentation, doc, area):
-        return segmentation.grabcut(_read_image(doc, area), _read_selection(doc, area))
+        return segmentation.grabcut(_read_image(doc, area), read_selection(doc, area))
 
     def _select_ai(self, segmentation, doc, area):
         if self._sam is None:
@@ -142,7 +142,7 @@ class ObjectSelectExtension(Extension):
         return self._sam.segment(_read_image(doc, area), box)
 
 
-def _load_segmentation():
+def load_segmentation():
     """Imports the libraries on first use, so Krita does not start slower."""
     if os.path.isdir(LIBS_DIR) and LIBS_DIR not in sys.path:
         sys.path.insert(0, LIBS_DIR)
@@ -167,8 +167,8 @@ def add_margin(x, y, width, height, image_width, image_height):
             min(image_height, y + height + margin) - top)
 
 
-def _work_area(doc):
-    """(x, y, width, height) of the selection plus a margin, inside the document."""
+def visible_selection(doc):
+    """(x, y, width, height) of the selection. It can go past the edges of the image."""
     if doc is None:
         raise UserError(tr("No document is open."))
     selection = doc.selection()
@@ -177,11 +177,16 @@ def _work_area(doc):
         visible_width = min(doc.width(), x + width) - max(0, x)
         visible_height = min(doc.height(), y + height) - max(0, y)
         if visible_width >= MIN_SIZE and visible_height >= MIN_SIZE:
-            return add_margin(x, y, width, height, doc.width(), doc.height())
+            return x, y, width, height
     raise UserError(tr("First draw a selection (rectangle or lasso) around the object."))
 
 
-def _new_selection(doc, mask, area):
+def _work_area(doc):
+    """(x, y, width, height) of the selection plus a margin, inside the document."""
+    return add_margin(*visible_selection(doc), doc.width(), doc.height())
+
+
+def new_selection(doc, mask, area):
     """The mask as a Krita selection, with an outline (the "marching ants") that Krita will draw."""
     # Krita thinks that the outline of a new Selection is up to date, even after setPixelData: it would draw nothing.
     # Only invert() marks an outline as outdated, on a selection that belongs to an image and fits in it. subtract() passes
@@ -234,25 +239,28 @@ def _projection(doc, area):
         copy.close()
 
 
-def _read_image(doc, area):
-    """The chosen layers as a BGR array."""
-    import numpy as np
-
-    projection = _projection(doc, area)
-    # On grey rather than black: a dark object on a transparent layer must stay visible.
-    image = QImage(area[2], area[3], QImage.Format_RGB32)
+def paint_on_grey(projection):
+    """On grey rather than black: a dark object on a transparent layer must stay visible."""
+    image = QImage(projection.size(), QImage.Format_RGB32)
     image.fill(QColor(128, 128, 128))
     painter = QPainter(image)
     painter.drawImage(0, 0, projection)
     painter.end()
+    return image
 
+
+def _read_image(doc, area):
+    """The chosen layers as a BGR array."""
+    import numpy as np
+
+    image = paint_on_grey(_projection(doc, area))
     pixels = image.constBits()
     pixels.setsize(image.sizeInBytes())
     bgrx = np.frombuffer(pixels.asstring(image.sizeInBytes()), np.uint8).reshape(area[3], area[2], 4)
     return np.ascontiguousarray(bgrx[:, :, :3])
 
 
-def _read_selection(doc, area):
+def read_selection(doc, area):
     import numpy as np
 
     data = bytes(doc.selection().pixelData(*area))

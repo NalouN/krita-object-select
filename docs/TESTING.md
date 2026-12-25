@@ -40,5 +40,7 @@ dossier temporaire par l'importeur de Krita.
 - [ ] IA et GrabCut, avec une sélection au rectangle puis au lasso, sur une photo et sur un dessin.
 - [ ] Objet réparti sur plusieurs calques.
 - [ ] Annuler rend la sélection de départ.
+- [ ] *Ajuster la sélection...* : l'aperçu suit les curseurs, un clic dessus montre la taille réelle, « Annuler » ne change rien.
+      « Appliquer » redessine le contour, et un seul Ctrl+Z rend la sélection d'avant.
 - [ ] Document CMJN ou 16 bits, et grande image (8K) : le résultat est bon et l'attente acceptable.
 - [ ] Sans document, puis sans sélection : le message est clair.

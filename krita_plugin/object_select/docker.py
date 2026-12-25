@@ -1,10 +1,12 @@
-"""Panel: two buttons, how to find the object, and a line that says what happened. The work is in extension.py."""
+"""Panel: three buttons, how to find the object, and a line that says what happened. The work is in extension.py
+and adjust.py."""
 from krita import DockWidget, Krita
 from PyQt5.QtCore import QEvent, QSize, Qt
 from PyQt5.QtGui import QIcon, QKeySequence, QPainter, QPalette
 from PyQt5.QtWidgets import (QApplication, QButtonGroup, QComboBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox,
                              QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
+from .adjust import adjust_selection
 from .extension import (ACTIONS, AI, ALL_LAYERS, COLOURS, CURRENT_AND_BELOW, CURRENT_LAYER, LAYERS_SETTING,
                         METHOD_SETTING, layers_setting, method_setting)
 from .texts import as_html, tr
@@ -205,6 +207,10 @@ class ObjectSelectDocker(DockWidget):
             button.clicked.connect(lambda _checked=False, to_mask=to_mask: self._run(to_mask))
             button.installEventFilter(self)
             rows.addWidget(button)
+        self.adjust_button = RunButton(tr("Adjust the selection..."), "selectionMask")
+        self.adjust_button.setToolTip(tr("Grow, shrink, smooth or feather the selection, with a preview."))
+        self.adjust_button.clicked.connect(self._adjust)
+        rows.addWidget(self.adjust_button)
 
         self.method = MethodChoice()
         self.layers = LayersChoice()
@@ -252,6 +258,11 @@ class ObjectSelectDocker(DockWidget):
         self.status.repaint()  # now: Krita is busy until the end
         message = self._run_method(self.method.value(), to_mask)
         self._show(message or tr("Done. If the result is not right, undo and try the other method."))
+
+    def _adjust(self):
+        message = adjust_selection(self.window())
+        if message:
+            self._show(message)
 
     def _tooltip(self, to_mask):
         text = _find_action(AI, to_mask).tooltip  # the same for both methods

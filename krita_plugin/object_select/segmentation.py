@@ -1,6 +1,7 @@
-"""Finds an object inside a rough selection (numpy, OpenCV, ONNX Runtime). Does not import Krita or Qt.
+"""Finds an object inside a rough selection, and adjusts a selection (numpy, OpenCV, ONNX Runtime).
+Does not import Krita or Qt.
 
-Both methods take a BGR ``uint8`` image and return a ``uint8`` mask of the same size: 0 outside the object,
+Both methods to find an object take a BGR ``uint8`` image and return a ``uint8`` mask of the same size: 0 outside the object,
 255 inside, with a slightly soft edge.
 """
 import os
@@ -12,6 +13,8 @@ GRABCUT_MAX_SIDE = 1000  # GrabCut gets slow on large images: it works on a redu
 GRABCUT_ITERATIONS = 5
 SAM_SIDE = 1024          # input size expected by MobileSAM
 CRUMB_RATIO = 0.005      # AI: parts smaller than this, compared to the largest one, are noise
+
+GROW_STEP = 10           # growing by a large circle is slow: it is done with several small ones
 
 ENCODER_FILE = "mobile_sam_image_encoder.onnx"
 DECODER_FILE = "sam_mask_decoder_single.onnx"
@@ -83,6 +86,51 @@ class MobileSam:
             "orig_im_size": np.array([h, w], np.float32),
         })[0]
         return _finish(_drop_crumbs(masks[0, 0] > 0), w, h)
+
+
+def adjust(mask, grow, smooth, feather, contrast, scale=1.0):
+    """Changes the edge of a selection (0..255), in this order.
+
+    ``grow``: pixels added all around, or removed if negative. ``smooth``: size in pixels of the bumps to remove.
+    ``feather``: width in pixels of the soft edge. ``contrast``: 0 to 100, makes a soft edge harder.
+    ``scale``: size of ``mask`` compared to the image these pixels are about, for a preview.
+    """
+    distance = round(abs(grow) * scale)
+    change = cv2.dilate if grow > 0 else cv2.erode
+    while distance > 0:
+        step = min(distance, GROW_STEP)
+        mask = change(mask, _circle(step))
+        distance -= step
+
+    values = mask.astype(np.float32)
+    sigma = smooth * scale / 2
+    if sigma > 0:  # blur, then make the edge as hard as it was
+        values = _harden(_blur(values, sigma), max(1.0, sigma * np.sqrt(2 * np.pi)))
+    if feather > 0:
+        values = _blur(values, feather * scale / 2)
+    if contrast > 0:
+        values = _harden(values, 1 / max(1 - contrast / 100, 0.01))
+    return np.rint(values).astype(np.uint8)
+
+
+def adjust_reach(grow, smooth, feather):
+    """How far from a pixel ``adjust`` looks, in pixels."""
+    return int(abs(grow) + 1.5 * smooth + 1.5 * feather) + 3
+
+
+def _circle(radius):
+    y, x = np.ogrid[-radius:radius + 1, -radius:radius + 1]
+    return (x * x + y * y <= radius * (radius + 0.5)).astype(np.uint8)
+
+
+def _blur(values, sigma):
+    size = 2 * int(np.ceil(3 * sigma)) + 1
+    # The edge of the image is not an edge of the object: it must not become soft.
+    return cv2.GaussianBlur(values, (size, size), sigma, borderType=cv2.BORDER_REPLICATE)
+
+
+def _harden(values, gain):
+    return np.clip((values - 127.5) * gain + 127.5, 0, 255)
 
 
 def _parts(found):

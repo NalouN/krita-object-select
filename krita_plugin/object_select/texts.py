@@ -40,6 +40,44 @@ FRENCH = {
         "Sélectionner l'objet",
     "Create a mask":
         "Créer un masque",
+    "Adjust the selection...":
+        "Ajuster la sélection...",
+    "Grow, shrink, smooth or feather the selection, with a preview.":
+        "Dilate, contracte, lisse ou adoucit la sélection, avec un aperçu.",
+    "Adjust the selection":
+        "Ajuster la sélection",
+    "Grow / shrink":
+        "Dilater / contracter",
+    "Right: adds pixels all around. Left: removes some, for example to hide a line of background.":
+        "À droite : ajoute des pixels tout autour. À gauche : en enlève, par exemple pour cacher un liseré de fond.",
+    "Smooth":
+        "Lisser",
+    "Removes bumps and rounds the corners.":
+        "Enlève les irrégularités et arrondit les angles.",
+    "Feather":
+        "Flouter les bords",
+    "Makes the edge soft.":
+        "Rend le bord progressif.",
+    "Contrast":
+        "Contraste",
+    "Makes a soft edge harder.":
+        "Rend plus net un bord flou.",
+    "Red: not selected. Click the image to see it at full size.":
+        "En rouge : non sélectionné. Clique sur l'image pour la voir en taille réelle.",
+    "Red: not selected. Click the image to see all of it.":
+        "En rouge : non sélectionné. Clique sur l'image pour la voir en entier.",
+    "Red: not selected.":
+        "En rouge : non sélectionné.",
+    "Apply":
+        "Appliquer",
+    "Cancel":
+        "Annuler",
+    "Reset":
+        "Réinitialiser",
+    "Selection adjusted. Undo to go back.":
+        "Sélection ajustée. Annule pour revenir en arrière.",
+    "Nothing is left of the selection with these settings. It has not changed.":
+        "Il ne reste rien de la sélection avec ces réglages. Elle n'a pas changé.",
     "Method":
         "Méthode",
     "AI":

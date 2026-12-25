@@ -9,7 +9,9 @@ pages de présentation, à garder synchronisées et lisibles par un artiste qui 
   sélection, écriture du résultat, messages à l'utilisateur (`UserError`).
 - `krita_plugin/object_select/docker.py` : panneau (sélection, masque, choix de la méthode et des calques, ligne de message). Appelle
   `ObjectSelectExtension.run` ; les raccourcis passent par `ACTIONS` et utilisent toujours l'IA, sauf l'action GrabCut.
-- `krita_plugin/object_select/segmentation.py` : les deux méthodes (numpy, OpenCV, ONNX Runtime). N'importe ni Qt ni `krita`.
+- `krita_plugin/object_select/segmentation.py` : les deux méthodes et le calcul des ajustements, `adjust` (numpy, OpenCV, ONNX Runtime). N'importe ni Qt ni `krita`.
+- `krita_plugin/object_select/adjust.py` : fenêtre « Ajuster la sélection ». La sélection ne change qu'à la fin : chaque
+  `setSelection` ajoute une étape à l'historique.
 - `krita_plugin/object_select/updates.py` : `VERSION` du plugin et recherche d'une version plus récente (API GitHub, une fois par
   jour au plus, quand le panneau s'affiche, silencieuse en cas d'échec). Le (!) est dans `docker.py`.
 - `krita_plugin/object_select/texts.py` : traductions françaises (module pur).

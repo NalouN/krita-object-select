@@ -35,7 +35,7 @@ def draw(options):
     QApplication.setFont(QFont("Segoe UI", 9))
 
     dock = docker.ObjectSelectDocker(run=None)
-    if any(button.icon().pixmap(18).isNull() for button in (dock.select_button, dock.mask_button)):
+    if any(button.icon().pixmap(18).isNull() for button in (dock.select_button, dock.mask_button, dock.adjust_button)):
         raise ValueError("Krita's icons were not found")
     panel = dock.widget()
     panel.setParent(None)

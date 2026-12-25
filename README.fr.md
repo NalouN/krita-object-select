@@ -14,6 +14,7 @@ sélection Krita normale, ou directement un masque sur le calque.
 
 - **Un clic ou un raccourci.** Un petit panneau, ou Ctrl+Maj+O pour une sélection propre et Ctrl+Maj+M pour un masque.
 - **Deux méthodes.** Un petit modèle d'IA qui reconnaît les objets, et une méthode qui les sépare par la couleur.
+- **Des bords réglables.** Dilate, contracte, lisse ou adoucis n'importe quelle sélection, avec un aperçu.
 - **Tout se passe sur ton ordinateur.** Tes images n'en sortent jamais. Pas de compte, pas besoin de carte graphique.
 - **Travaille sur les calques que tu choisis.** Toute l'image, le calque actif, ou le calque actif et ceux du dessous.
 
@@ -50,12 +51,13 @@ Il faut Windows 10/11 et Krita **5.3** (testé avec la 5.3.1). Krita 6 n'est pas
 1. Trace une sélection autour de l'objet, au rectangle ou au lasso. Elle doit contenir l'objet en entier.
 2. Clique sur un bouton du panneau **Object Select**, ou utilise un raccourci :
 
-<img src="docs/images/panel.fr.png" width="348" alt="Le panneau Object Select dans Krita : boutons Sélectionner l'objet et Créer un masque, choix de la méthode et liste des calques à utiliser">
+<img src="docs/images/panel.fr.png" width="348" alt="Le panneau Object Select dans Krita : boutons Sélectionner l'objet, Créer un masque et Ajuster la sélection, choix de la méthode et liste des calques à utiliser">
 
 | Bouton | Raccourci | Résultat |
 |---|---|---|
 | **Sélectionner l'objet** | Ctrl+Maj+O | La sélection épouse l'objet |
 | **Créer un masque** | Ctrl+Maj+M | Le calque actif reçoit un masque qui ne montre que l'objet |
+| **Ajuster la sélection...** | | Une fenêtre pour [changer ses bords](#ajuster-la-sélection) |
 
 La ligne en bas du panneau dit ce qui s'est passé, ou ce qu'il faut faire.
 
@@ -75,6 +77,19 @@ Le panneau est caché ? Coche-le dans *Paramètres > Panneaux > Object Select*. 
 Scripts*, et tu peux les ajouter à une barre d'outils avec *Paramètres > Configurer les barres d'outils*.
 
 Pour changer les raccourcis : *Paramètres > Configuration de Krita > Raccourcis clavier*, puis cherche « Object Select ».
+
+### Ajuster la sélection
+
+Ce bouton marche sur n'importe quelle sélection, même faite sans le plugin. L'aperçu montre en rouge ce qui n'est pas
+sélectionné ; clique dessus pour voir les bords en taille réelle.
+
+- **Dilater / contracter :** ajoute des pixels tout autour, ou en enlève. Contracte de 1 ou 2 pixels pour cacher un liseré de fond.
+- **Lisser :** enlève les irrégularités et arrondit les angles.
+- **Flouter les bords :** rend le bord progressif.
+- **Contraste :** rend plus net un bord flou.
+
+Pour obtenir un masque avec ces bords, ajuste d'abord la sélection, puis ajoute au calque un *masque de transparence* de Krita.
+**Créer un masque** chercherait de nouveau l'objet.
 
 ### IA ou couleurs ?
 
@@ -98,6 +113,7 @@ Si l'une donne un mauvais résultat, annule et essaie l'autre.
 | *Trace d'abord une sélection...* | Trace une sélection sur l'image avant de lancer le plugin. |
 | *Aucun objet trouvé...* | Trace la sélection plus près de l'objet, ou essaie l'autre méthode. |
 | *La méthode par couleurs (GrabCut) a besoin de voir du fond...* | La sélection couvre toute l'image. Réduis-la, ou utilise l'IA. |
+| *Il ne reste rien de la sélection...* | La sélection est trop petite pour ces réglages. Contracte-la ou lisse-la moins. |
 | *Clique d'abord sur un calque...* | Clique sur le calque à utiliser dans le panneau Calques, puis recommence. |
 | *Une librairie manque...* ou *Le modèle IA est absent...* | Redémarre Krita et importe de nouveau le plugin. |
 | *L'IA a besoin de Microsoft Visual C++...* | Installe [Microsoft Visual C++](https://aka.ms/vs/17/release/vc_redist.x64.exe) (gratuit), puis redémarre Krita. En attendant, choisis **Couleurs**. |

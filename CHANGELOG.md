@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New: *Adjust the selection...*, in the panel. Grow, shrink, smooth or feather any selection, with a preview.
 - Fixed: with the colour method (GrabCut), the result could go a few pixels outside your selection, mostly on large images.
 
 ## 1.3.3

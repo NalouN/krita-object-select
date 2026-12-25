@@ -14,6 +14,7 @@ selection, or mask the layer directly.
 
 - **One click or one shortcut.** A small panel, or Ctrl+Shift+O for a clean selection and Ctrl+Shift+M for a mask.
 - **Two methods.** A small AI model that recognises objects, and one that separates them by colour.
+- **Adjustable edges.** Grow, shrink, smooth or feather any selection, with a preview.
 - **Runs on your computer.** Your images never leave it. No account, no graphics card needed.
 - **Works on the layers you choose.** The whole image, the current layer, or the current layer and those below.
 
@@ -48,12 +49,13 @@ You need Windows 10/11 and Krita **5.3** (tested with 5.3.1). Krita 6 is not sup
 1. Draw a selection around the object, with the rectangle or the lasso. It should contain the whole object.
 2. Click a button in the **Object Select** panel, or press a shortcut:
 
-<img src="docs/images/panel.png" width="348" alt="The Object Select panel in Krita: Select the object and Create a mask buttons, choice of method, and list of layers to use">
+<img src="docs/images/panel.png" width="348" alt="The Object Select panel in Krita: Select the object, Create a mask and Adjust the selection buttons, choice of method, and list of layers to use">
 
 | Button | Shortcut | Result |
 |---|---|---|
 | **Select the object** | Ctrl+Shift+O | The selection fits the object |
 | **Create a mask** | Ctrl+Shift+M | The current layer gets a mask that shows only the object |
+| **Adjust the selection...** | | A window to [change its edges](#adjust-the-selection) |
 
 The line at the bottom of the panel tells you what happened, or what to do.
 
@@ -72,6 +74,19 @@ Panel hidden? Tick it in *Settings > Dockers > Object Select*. The same actions 
 to a toolbar with *Settings > Configure Toolbars*.
 
 To change the shortcuts: *Settings > Configure Krita > Keyboard Shortcuts*, then search for "Object Select".
+
+### Adjust the selection
+
+This button works on any selection, even one made without the plugin. The preview shows in red what is not selected; click it to
+see the edges at full size.
+
+- **Grow / shrink:** adds pixels all around, or removes some. Shrink by 1 or 2 pixels to hide a line of background.
+- **Smooth:** removes bumps and rounds the corners.
+- **Feather:** makes the edge soft.
+- **Contrast:** makes a soft edge harder.
+
+To get a mask with these edges, adjust the selection first, then use Krita's own *Transparency Mask* on the layer. **Create a
+mask** would look for the object again.
 
 ### AI or colours?
 
@@ -95,6 +110,7 @@ If one gives a poor result, undo and try the other.
 | *First draw a selection...* | Draw a selection on the canvas before running the plugin. |
 | *No object found...* | Draw the selection closer to the object, or try the other method. |
 | *The colour method (GrabCut) needs some background...* | The selection covers the whole image. Make it smaller, or use the AI. |
+| *Nothing is left of the selection...* | The selection is too small for these settings. Shrink or smooth it less. |
 | *First click a layer...* | Click the layer to use in the Layers panel, then try again. |
 | *A library is missing...* or *The AI model is missing...* | Restart Krita and import the plugin again. |
 | *The AI needs Microsoft Visual C++...* | Install [Microsoft Visual C++](https://aka.ms/vs/17/release/vc_redist.x64.exe) (free), then restart Krita. Until then, choose **Colours**. |

@@ -10,7 +10,7 @@ PLUGIN = os.path.dirname(texts.__file__)
 
 
 def used_texts():
-    for name in ("extension.py", "docker.py"):
+    for name in ("adjust.py", "extension.py", "docker.py"):
         with open(os.path.join(PLUGIN, name), encoding="utf-8") as f:
             for node in ast.walk(ast.parse(f.read())):
                 if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "tr":
