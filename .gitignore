@@ -1,6 +1,5 @@
 __pycache__/
 *.py[cod]
-.claude/settings.local.json
 dist/
 vendor/
 krita_plugin/object_select/libs/
